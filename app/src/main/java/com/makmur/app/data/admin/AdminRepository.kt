@@ -33,7 +33,6 @@ data class MenuInput(
 data class PlaceInput(
     val name: String,
     val address: String,
-    @SerializedName("opening_hours") val openingHours: String?,
     @SerializedName("photo_url") val photoUrl: String?
 )
 
