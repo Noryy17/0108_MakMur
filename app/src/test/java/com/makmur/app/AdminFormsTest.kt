@@ -24,10 +24,9 @@ class AdminFormsTest {
     }
 
     @Test
-    fun openingHoursAndPlacePhotoAreOptional() {
-        val place = PlaceForm(name = "Warung 1", address = "Jl. Uji", openingHours = "Setiap hari, 07.00–21.00")
+    fun placePhotoIsOptional() {
+        val place = PlaceForm(name = "Warung 1", address = "Jl. Uji")
         assertTrue(place.copy(photoUrl = "/uploads/a.jpg").errors().isEmpty())
-        assertEquals(setOf("opening_hours"), place.copy(openingHours = "a".repeat(101)).errors().keys)
         assertEquals(setOf("photo_url"), place.copy(photoUrl = "warung.jpg").errors().keys)
     }
 
