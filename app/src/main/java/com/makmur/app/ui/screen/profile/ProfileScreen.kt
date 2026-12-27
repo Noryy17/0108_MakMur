@@ -46,7 +46,8 @@ import com.makmur.app.ui.theme.White
 @Composable
 fun ProfileScreen(
     user: MakMurUser, busy: Boolean, error: String?,
-    onFavorites: () -> Unit, onAdmin: () -> Unit, onLogout: () -> Unit
+    onFavorites: () -> Unit, onSuggestPlace: () -> Unit, onFeedback: () -> Unit,
+    onAdmin: () -> Unit, onLogout: () -> Unit
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
 
@@ -59,6 +60,8 @@ fun ProfileScreen(
         ) {
             if (user.isAdmin) ListRow("Menu Admin", onAdmin, enabled = !busy)
             ListRow("Warung favorit", onFavorites, enabled = !busy)
+            ListRow("Usulkan warung", onSuggestPlace, enabled = !busy)
+            ListRow("Kirim saran atau kritik", onFeedback, enabled = !busy)
             ListRow(if (busy) "Sedang keluar…" else "Keluar", { asking = true }, enabled = !busy, color = PinkDeep, arrow = false)
             if (error != null) ErrorText(error, Modifier.padding(top = 16.dp))
         }
