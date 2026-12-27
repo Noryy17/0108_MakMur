@@ -125,7 +125,6 @@ erDiagram
     string name
     string address
     string photo_url
-    string opening_hours
   }
   menu {
     int menu_id PK
