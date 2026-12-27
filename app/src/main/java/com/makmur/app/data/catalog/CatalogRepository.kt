@@ -11,13 +11,12 @@ data class MenuPreview(
     @SerializedName("photo_url") val photoUrl: String?
 )
 
-// Foto rumah makan dan jam buka boleh kosong. Tiga data terakhir hanya dikirim untuk kartu di Home dan Favorit.
+// Foto rumah makan boleh kosong. Tiga data terakhir hanya dikirim untuk kartu di Home dan Favorit.
 data class FoodPlace(
     @SerializedName("place_id") val id: Long,
     val name: String,
     val address: String,
     @SerializedName("photo_url") val photoUrl: String? = null,
-    @SerializedName("opening_hours") val openingHours: String? = null,
     @SerializedName("menu_count") val menuCount: Int = 0,
     @SerializedName("verified_at") val verifiedAt: String? = null,
     val preview: List<MenuPreview>? = null
