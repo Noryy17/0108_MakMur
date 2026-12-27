@@ -48,9 +48,7 @@ class AdminPlacesViewModel : AdminViewModel<List<FoodPlace>>() {
 
     fun openForm(place: FoodPlace? = null) {
         clearMessages()
-        form = if (place == null) PlaceForm() else PlaceForm(
-            place.id, place.name, place.address, place.openingHours.orEmpty(), place.photoUrl.orEmpty()
-        )
+        form = if (place == null) PlaceForm() else PlaceForm(place.id, place.name, place.address, place.photoUrl.orEmpty())
     }
 
     fun edit(value: PlaceForm) { form = value }
@@ -75,7 +73,6 @@ class AdminPlacesViewModel : AdminViewModel<List<FoodPlace>>() {
                 PlaceInput(
                     name = current.name.trim(),
                     address = current.address.trim(),
-                    openingHours = current.openingHours.trim().ifEmpty { null },
                     photoUrl = photoUrl.ifEmpty { null }
                 )
             )
@@ -140,10 +137,6 @@ private fun PlaceFormPage(form: PlaceForm, vm: AdminPlacesViewModel) {
                 PillField(
                     "Alamat lengkap", form.address, { vm.edit(form.copy(address = it)) },
                     error = vm.fieldErrors["address"], enabled = !vm.busy, singleLine = false
-                )
-                PillField(
-                    "Jam buka dan tutup (opsional)", form.openingHours, { vm.edit(form.copy(openingHours = it)) },
-                    error = vm.fieldErrors["opening_hours"], enabled = !vm.busy, hint = "Contoh: Senin–Sabtu, 07.00–15.00"
                 )
                 PhotoFields(
                     form.photoUrl, form.pickedPhoto, vm, hint = "Diawali https://. Pakai foto tampak depan yang melebar.",
