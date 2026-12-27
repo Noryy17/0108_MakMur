@@ -3,7 +3,13 @@ process.env.DB_NAME = 'makmur_test'
 process.env.PORT = '3017'
 
 const { spawn, spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
+
+// Foto uji disimpan di folder sementara, bukan di backend/uploads.
+process.env.UPLOAD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'makmur-foto-'))
+
 const mysql = require('mysql2/promise')
 const { database } = require('../src/config')
 
@@ -44,6 +50,7 @@ async function stop() {
   if (server) server.kill()
   if (connection) await connection.end()
   await dropTestDatabase()
+  fs.rmSync(process.env.UPLOAD_DIR, { recursive: true, force: true })
 }
 
 // Mengirim permintaan dan mengembalikan status beserta isi JSON.
