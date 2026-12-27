@@ -1,104 +1,233 @@
-# MakMur (MakanMurah)
+<p align="center">
+  <img src="docs/screenshots/00-sampul.jpg" alt="MakMur: Makan enak, tetap hemat. Tiga layar aplikasi: Kategori, Home, dan Detail warung." width="100%">
+</p>
 
-MakMur merupakan aplikasi Android yang membantu mahasiswa
-menemukan tempat makan dengan harga terjangkau berdasarkan
-informasi menu dan harga yang telah diverifikasi secara langsung.
+<h1 align="center">MakMur</h1>
 
-Aplikasi ini dikembangkan sebagai proyek akhir mata kuliah
-Pengembangan Aplikasi Mobile.
+<p align="center">
+  Aplikasi Android untuk mencari tempat makan murah di sekitar kampus,<br>
+  lengkap dengan tanggal kapan harganya terakhir dicek.
+</p>
 
-## Tujuan
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-D92B77?style=flat-square" alt="Android 8.0 ke atas">
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack_Compose-D92B77?style=flat-square" alt="Kotlin dan Jetpack Compose">
+  <img src="https://img.shields.io/badge/Node.js-Express_5-CC4E00?style=flat-square" alt="Node.js dan Express 5">
+  <img src="https://img.shields.io/badge/Database-MySQL-CC4E00?style=flat-square" alt="Database MySQL">
+</p>
 
-- Mempermudah mahasiswa mencari tempat makan terjangkau.
-- Menyediakan informasi harga menu sesuai harga di lokasi.
-- Membantu mahasiswa menemukan makanan sesuai anggaran.
-- Menyediakan katalog tempat makan yang terverifikasi.
+<p align="center">
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#fitur">Fitur</a> ·
+  <a href="#cara-kerja">Cara kerja</a> ·
+  <a href="#menjalankan-proyek">Menjalankan</a> ·
+  <a href="#pengujian">Pengujian</a> ·
+  <a href="docs/panduan/Panduan-User.pdf">Panduan User</a> ·
+  <a href="docs/panduan/Panduan-Admin.pdf">Panduan Admin</a>
+</p>
 
-## Fitur yang Direncanakan
+## Kenapa MakMur dibuat
 
-- Login dan registrasi
-- Mode Guest
-- Katalog tempat makan
-- Pencarian tempat makan dan menu
-- Filter kategori dan harga
-- Detail menu dan harga
-- Favorit tempat makan
-- Pengajuan rekomendasi
-- Pengelolaan data oleh Admin
-- Profil pengguna dan logout
+Harga makanan di sekitar kampus sering baru ketahuan setelah sampai di warungnya. Daftar harga di internet juga jarang diperbarui, jadi sulit dipercaya.
 
-## Teknologi
+MakMur mengumpulkan warung, menu, dan harganya di satu tempat. Setiap harga punya **tanggal verifikasi**, yaitu hari Admin melihat harga itu langsung di warung. Pengguna bisa menilai sendiri apakah harganya masih baru.
 
-| Komponen | Teknologi |
+## Tampilan
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-home.png" width="200" alt="Home berisi daftar warung, foto menu, dan harga"><br><b>Home</b><br>Warung dan menunya</td>
+    <td align="center"><img src="docs/screenshots/02-kategori.png" width="200" alt="Kategori dengan filter maksimal 15 ribu dan penyajian goreng"><br><b>Kategori</b><br>Filter harga dan rasa</td>
+    <td align="center"><img src="docs/screenshots/03-detail.png" width="200" alt="Detail warung berisi foto bangunan, alamat, tanggal cek, dan daftar menu"><br><b>Detail</b><br>Alamat, harga, tanggal cek</td>
+    <td align="center"><img src="docs/screenshots/04-favorit.png" width="200" alt="Daftar warung favorit"><br><b>Favorit</b><br>Tersimpan di akun</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/05-profil.png" width="200" alt="Profil berisi nama, email, dan menu akun"><br><b>Profil</b><br>Akun dan pengajuan</td>
+    <td align="center"><img src="docs/screenshots/06-usulan.png" width="200" alt="Formulir usulan warung yang sudah diisi"><br><b>Usulkan warung</b><br>Dikirim ke Admin</td>
+    <td align="center"><img src="docs/screenshots/07-admin-menu.png" width="200" alt="Admin mengelola menu sebuah warung"><br><b>Kelola menu</b><br>Khusus Admin</td>
+    <td align="center"><img src="docs/screenshots/08-admin-pengajuan.png" width="200" alt="Daftar pengajuan yang belum dan sudah dicek"><br><b>Pengajuan masuk</b><br>Khusus Admin</td>
+  </tr>
+</table>
+
+Akun dan pengajuan di gambar adalah contoh. Gambar piring kosong berarti menu itu belum punya foto.
+
+## Fitur
+
+| Fitur | Guest | User | Admin |
+|---|:---:|:---:|:---:|
+| Lihat warung, menu, harga, dan tanggal verifikasi | Ya | Ya | Ya |
+| Cari nama warung atau menu | Ya | Ya | Ya |
+| Filter harga, rasa, dan penyajian | Ya | Ya | Ya |
+| Simpan warung favorit | – | Ya | Ya |
+| Usulkan warung, kirim saran atau kritik | – | Ya | Ya |
+| Kelola tempat makan, menu, foto, dan kategori | – | – | Ya |
+| Tinjau pengajuan pengguna | – | – | Ya |
+
+## Cara kerja
+
+```mermaid
+flowchart LR
+  subgraph HP["Aplikasi Android"]
+    UI["Layar<br>Jetpack Compose"] --> VM["ViewModel"] --> R["Repository<br>Retrofit"]
+  end
+  R -- "JSON + JWT" --> API["REST API<br>Express 5"]
+  API --> DB[("MySQL")]
+  API --> F["Folder foto"]
+```
+
+Aplikasi memakai pola MVVM. Layar hanya menampilkan keadaan dari ViewModel, sedangkan pengambilan data ada di Repository. Aplikasi tidak pernah menyentuh database secara langsung.
+
+| Bagian | Teknologi |
 |---|---|
-| Bahasa Pemrograman | Kotlin |
-| User Interface | Jetpack Compose |
-| Arsitektur | MVVM |
-| Navigasi | Navigation Compose |
-| HTTP Client | Retrofit |
-| Backend | Node.js dan Express.js |
-| Database | MySQL |
-| Autentikasi | JWT |
-| Password Hashing | bcrypt |
+| Android | Kotlin 2.2, Jetpack Compose, Material 3, Navigation Compose |
+| Jaringan dan foto | Retrofit 2.11, OkHttp 4.12, Gson, Coil 2.7 |
+| Backend | Node.js, Express 5, mysql2 |
+| Keamanan | JWT, bcrypt |
+| Database | MySQL atau MariaDB dari XAMPP |
 
-## Spesifikasi Android
+### Keputusan yang membentuk aplikasi
 
-- Minimum SDK: 26
-- Package Name: com.makmur.app
-- Build Configuration: Kotlin DSL
+- **Filter berlaku pada menu yang sama.** "Goreng" dan "maksimal Rp15.000" hanya cocok kalau satu menu memenuhi keduanya, bukan dua menu berbeda di warung yang sama.
+- **Hak Admin diperiksa di server.** Role dibaca dari database pada setiap permintaan. Tidak ada endpoint untuk mengangkat diri sendiri menjadi Admin.
+- **Sesi login berumur pendek.** Access token berlaku 15 menit dan diperbarui otomatis. Refresh token berlaku 7 hari, dan di database hanya hash-nya yang disimpan.
+- **Foto diperiksa dari isinya.** Server mengenali JPG dan PNG dari awal isi file, bukan dari namanya. Aplikasi juga mengecilkan foto sebelum mengirim.
+- **Usulan tidak otomatis terbit.** Admin harus mengecek warungnya dulu, lalu menambahkannya sendiri.
 
-## Status Pengembangan
+<details>
+<summary><b>Susunan database</b></summary>
 
-Proyek sedang dalam tahap pengembangan.
+```mermaid
+erDiagram
+  user ||--o{ favorite : menyimpan
+  user ||--o{ submission : mengirim
+  place ||--o{ favorite : disimpan
+  place ||--o{ menu : punya
+  menu ||--o{ menu_category : diberi
+  category ||--o{ menu_category : dipakai
+  user {
+    int user_id PK
+    string email UK
+    string password_hash
+    enum role
+  }
+  place {
+    int place_id PK
+    string name
+    string address
+    string photo_url
+    string opening_hours
+  }
+  menu {
+    int menu_id PK
+    int place_id FK
+    string name
+    int price
+    date verified_at
+  }
+  category {
+    int category_id PK
+    string name
+    enum type
+  }
+  menu_category {
+    int menu_id PK
+    int category_id PK
+  }
+  favorite {
+    int favorite_id PK
+    int user_id FK
+    int place_id FK
+  }
+  submission {
+    int submission_id PK
+    int user_id FK
+    enum type
+    enum status
+  }
+```
 
-## Dokumentasi
+</details>
 
-Pengembangan aplikasi mengacu pada dokumen
-Software Requirements Specification (SRS) MakMur
+<details>
+<summary><b>Susunan folder</b></summary>
 
-<img width="400" height="862" alt="image" src="https://github.com/user-attachments/assets/dbc39aff-ecf7-41c3-806b-3bf4afeb58c6" />
+```text
+app/src/main/java/com/makmur/app
+├── data         akses API, sesi login, dan repository
+├── navigation   rute antarlayar
+└── ui           tema, komponen, dan layar beserta ViewModel
+backend
+├── postman      koleksi uji Postman
+├── sql          skema tabel, dijalankan berurutan
+├── src          server, rute, dan validasi
+└── test         tes otomatis API
+docs
+├── licenses     lisensi font dan foto
+├── panduan      Panduan User dan Panduan Admin (PDF)
+└── screenshots  gambar di halaman ini
+```
 
-### 15 Desember 2026
+</details>
 
-- Welcome Screen berhasil tampil di emulator Pixel 6a.
-- Tombol Daftar berhasil membuka formulir pendaftaran.
-- Formulir menampilkan pesan di bawah kolom saat nama mengandung simbol yang tidak sesuai atau format email salah.
-- Backend Express berhasil terhubung ke MySQL. Endpoint `GET /api/health` menampilkan status `terhubung`.
+## Menjalankan proyek
 
-## Langkah Berikutnya
+Yang perlu dipasang: Android Studio, Node.js 20 atau lebih baru, dan XAMPP. Perintah di bawah memakai PowerShell.
 
-- Uji register, login, refresh token, dan logout di Postman.
-- Hubungkan formulir Android ke API menggunakan Retrofit.
+**1. Nyalakan MySQL** lewat XAMPP Control Panel.
 
-## Menjalankan Proyek
-Tes Validasi
+**2. Siapkan backend.** Buka terminal di folder `backend`.
 
+```powershell
+npm.cmd ci
+npm.cmd run setup
+```
 
-<img width="400" height="870" alt="image" src="https://github.com/user-attachments/assets/ad570853-0d3b-463b-beeb-b830bbf81946" />
+Perintah kedua membuat file `.env` beserta kunci JWT acak. Buka `.env`, lalu sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan MySQL di laptopmu. Contohnya memakai port 3307, sedangkan bawaan XAMPP adalah 3306.
 
+```powershell
+npm.cmd run db:init
+npm.cmd run db:seed:catalog
+npm.cmd start
+```
 
+`db:init` membuat tabel tanpa menghapus data yang ada. `db:seed:catalog` mengisi dua warung contoh dan boleh dilewati. Server siap kalau <http://127.0.0.1:3007/api/health> menampilkan `terhubung`.
 
-test project berjalan
+**3. Jalankan aplikasi.** Buka folder proyek di Android Studio, pilih emulator Android 8.0 atau lebih baru, lalu tekan Run. Emulator menghubungi laptop lewat alamat `10.0.2.2`, jadi tidak ada yang perlu diubah.
 
+**4. Buat Admin pertama.** Daftarkan akun lewat aplikasi, lalu jalankan perintah ini di folder `backend`. Setelah itu keluar dan masuk lagi di aplikasi.
 
-<img width="1917" height="1026" alt="image" src="https://github.com/user-attachments/assets/dafbc734-4dfb-42d7-be6b-2863914b64ec" />
+```powershell
+npm.cmd run admin:grant -- email@contoh.com
+```
 
+Daftar endpoint, struktur `.env`, dan solusi kendala ada di [README backend](backend/README.md).
 
+## Pengujian
 
-### Batch 5 — Integrasi Autentikasi Android
+| Jenis | Jumlah | Yang diperiksa |
+|---|---|---|
+| Tes otomatis API | 33 tes | Pencarian, filter, favorit, pengajuan, hak Admin, dan unggah foto |
+| Unit test Android | 10 tes | Validasi formulir Admin dan pengajuan |
+| Koleksi Postman | 55 permintaan | Akun dan sesi (17), katalog sampai Admin (38) |
 
-- Form Masuk dan Daftar terhubung ke backend Express melalui Retrofit.
-- Login berhasil diuji di Pixel 6a. Setelah masuk, aplikasi menampilkan sapaan dan data akun yang diterima dari API.
-- Mode Tamu berhasil dibuka tanpa login.
-- Halaman setelah login masih berupa tampilan sementara untuk menguji integrasi. Pada desain akhir, Home menampilkan katalog tempat makan, sedangkan email dan role akun ditampilkan di tab Profil.
+```powershell
+npm.cmd test
+```
 
-#### Bukti Pengujian
+Jalankan perintah di atas dari folder `backend`. Tesnya memakai database terpisah bernama `makmur_test`, jadi isi katalog tidak tersentuh. Unit test Android dijalankan dari folder utama:
 
-| Login berhasil di emulator | Mode Tamu tanpa login |
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
 
+## Batasan saat ini
 
+- Server berjalan di laptop dan hanya bisa dihubungi dari emulator di laptop yang sama. Belum ada server online.
+- Pengujian tampilan dilakukan di emulator Pixel 6a dengan Android 16. HP fisik dan Android 8.0 belum diuji.
+- Belum ada fitur lupa kata sandi.
 
-<img width="402" height="786" alt="Screenshot 2026-12-15 132805" src="https://github.com/user-attachments/assets/cd2eff59-40ad-4e46-aa54-065952eea48f" />
-<img width="368" height="792" alt="Screenshot 2026-12-15 132720" src="https://github.com/user-attachments/assets/19d3598e-beac-4700-966b-112f71f1749e" />
-<img width="370" height="787" alt="Screenshot 2026-12-15 132708" src="https://github.com/user-attachments/assets/8ce2a067-ec7c-4718-ad20-50ba6e7b4f84" />
+## Kredit
 
+Dibuat oleh [@Noryy17](https://github.com/Noryy17) sebagai proyek akhir mata kuliah Pengembangan Aplikasi Mobile.
+
+Font [Host Grotesk](docs/licenses/HostGrotesk-OFL.txt) dan [Plus Jakarta Sans](docs/licenses/PlusJakartaSans-OFL.txt) memakai SIL Open Font License. Foto makanan contoh berasal dari [Unsplash](docs/licenses/Foto-Unsplash.txt).
