@@ -40,7 +40,7 @@ Tidak ada endpoint untuk ini, jadi hanya pemegang laptop server yang bisa melaku
 
 ## Daftar endpoint
 
-Alamat dasarnya `http://127.0.0.1:3007/api`. Dari emulator Android, alamatnya `http://10.0.2.2:3007/api`. Rute User dan Admin memerlukan header `Authorization: Bearer <accessToken>`.
+Alamat dasarnya `http://127.0.0.1:3007/api`. Dari emulator Android, alamatnya `http://10.0.2.2:3007/api`. HP fisik memakai `http://127.0.0.1:3007/api` lewat `adb reverse`. Rute User dan Admin memerlukan header `Authorization: Bearer <accessToken>`.
 
 | Metode | Rute | Akses | Kegunaan |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Alamat dasarnya `http://127.0.0.1:3007/api`. Dari emulator Android, alamatnya `h
 | PUT, DELETE | `/favorites/:placeId` | User | Menyimpan atau menghapus favorit |
 | POST | `/submissions` | User | Mengirim usulan warung, saran, atau kritik |
 | POST | `/admin/places` | Admin | Menambah tempat makan |
-| PUT, DELETE | `/admin/places/:id` | Admin | Mengubah atau menghapus tempat makan |
+| PUT, DELETE | `/admin/places/:id` | Admin | Mengubah tempat makan, atau menghapusnya beserta menu dan favoritnya |
 | POST | `/admin/places/:id/menus` | Admin | Menambah menu |
 | PUT, DELETE | `/admin/menus/:id` | Admin | Mengubah atau menghapus menu |
 | GET, POST | `/admin/categories` | Admin | Melihat dan menambah kategori |
@@ -100,7 +100,7 @@ Kata sandi disimpan sebagai hash bcrypt. Semua masukan pengguna dikirim ke MySQL
 npm.cmd test
 ```
 
-Ada 33 tes. MySQL harus menyala, tetapi server tidak perlu. Tes membuat database `makmur_test`, menyalakan servernya sendiri di port 3017, lalu membersihkannya lagi. Database `makmur` tidak disentuh.
+Ada 34 tes. MySQL harus menyala, tetapi server tidak perlu. Tes membuat database `makmur_test`, menyalakan servernya sendiri di port 3017, lalu membersihkannya lagi. Database `makmur` tidak disentuh.
 
 ### Postman
 
@@ -109,7 +109,7 @@ Import dua file di folder `postman`, lalu jalankan dengan **Run collection** sam
 | Koleksi | Isi | Persiapan |
 |---|---|---|
 | `MakMur-Auth` | 17 permintaan, 29 pemeriksaan | Tidak ada |
-| `MakMur-Katalog-Admin` | 38 permintaan, 57 pemeriksaan | Isi `adminEmail` dan `adminPassword` di tab Variables, kolom Current value |
+| `MakMur-Katalog-Admin` | 39 permintaan, 59 pemeriksaan | Isi `adminEmail` dan `adminPassword` di tab Variables, kolom Current value |
 
 Status 400, 401, 403, 404, dan 409 memang diharapkan pada beberapa permintaan. Koleksi kedua menghapus lagi tempat makan, kategori, dan menu yang dibuatnya. Setiap putaran meninggalkan satu akun dummy, dan koleksi kedua juga meninggalkan satu pengajuan dummy.
 
