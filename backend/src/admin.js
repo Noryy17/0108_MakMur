@@ -66,19 +66,18 @@ admin.put('/places/:id', async (req, res) => {
   res.json({ message: 'Perubahan disimpan.', place: { place_id: req.id, name, address } })
 })
 
+// Menu dan favoritnya ikut terhapus dalam satu transaksi (SRS C.8). Pengajuan User tetap ada.
+// Relasi kategori, favorit, dan place_id di pengajuan ditangani foreign key di folder sql.
 admin.delete('/places/:id', async (req, res) => {
-  const oldPhoto = await transaction(async connection => {
+  const oldPhotos = await transaction(async connection => {
     const [places] = await connection.execute('SELECT photo_url FROM place WHERE place_id = ? FOR UPDATE', [req.id])
     if (places.length === 0) throw new Rejected(404, 'Tempat makan tidak ditemukan.')
-    // Menu tidak ikut terhapus diam-diam. Admin harus menghapusnya lebih dulu.
-    const [[{ total }]] = await connection.execute('SELECT COUNT(*) AS total FROM menu WHERE place_id = ?', [req.id])
-    if (total > 0) {
-      throw new Rejected(409, 'Tempat makan ini masih punya ' + total + ' menu. Hapus menunya dulu.')
-    }
+    const [menus] = await connection.execute('SELECT photo_url FROM menu WHERE place_id = ? FOR UPDATE', [req.id])
+    await connection.execute('DELETE FROM menu WHERE place_id = ?', [req.id])
     await connection.execute('DELETE FROM place WHERE place_id = ?', [req.id])
-    return places[0].photo_url
+    return new Set([...places, ...menus].map(row => row.photo_url))
   })
-  await removeUnusedPhoto(oldPhoto)
+  for (const photo of oldPhotos) await removeUnusedPhoto(photo)
   res.json({ message: 'Tempat makan dihapus.' })
 })
 
