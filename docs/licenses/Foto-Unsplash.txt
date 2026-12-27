@@ -1,0 +1,13 @@
+Foto makanan di MakMur berasal dari Unsplash dan dipakai sesuai Unsplash License
+(https://unsplash.com/license): gratis dipakai di aplikasi, tidak wajib izin.
+
+Disimpan di dalam aplikasi (app/src/main/res/drawable-nodpi):
+  plate_soto.webp    https://unsplash.com/@didipaul
+  plate_ayam.webp    https://unsplash.com/@mufidpwt
+  plate_campur.webp  https://unsplash.com/@mamynova
+  plate_bakso.webp   https://unsplash.com/@yosephsyahriel
+
+Dipakai sebagai tautan foto menu demo:
+  Es Teh Manis       https://unsplash.com/@thejourneyofframes
+  Nasi Telur Balado  https://unsplash.com/@0x00kevin
+  Soto Ayam, Bakso Kuah, Nasi Ayam Goreng: fotografer yang sama dengan daftar di atas.
