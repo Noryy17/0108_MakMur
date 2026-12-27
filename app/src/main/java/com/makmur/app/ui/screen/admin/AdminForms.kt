@@ -43,7 +43,8 @@ data class MenuForm(
     }
 }
 
-private fun MutableMap<String, String>.checkText(key: String, label: String, value: String, max: Int) {
+// Dipakai juga oleh formulir pengajuan.
+fun MutableMap<String, String>.checkText(key: String, label: String, value: String, max: Int) {
     val text = value.trim()
     when {
         text.isEmpty() -> put(key, "$label wajib diisi.")
