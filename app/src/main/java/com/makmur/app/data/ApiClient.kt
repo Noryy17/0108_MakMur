@@ -8,7 +8,8 @@ import retrofit2.converter.gson.GsonConverterFactory
 // Satu-satunya tempat alamat server ditulis.
 // 10.0.2.2 adalah alamat laptop kalau dilihat dari emulator.
 internal object ApiClient {
-    private const val BASE_URL = "http://10.0.2.2:3007/api/"
+    private const val SERVER = "http://10.0.2.2:3007"
+    private const val BASE_URL = "$SERVER/api/"
 
     // Untuk data publik, login, dan daftar. Tidak membawa token.
     val retrofit: Retrofit by lazy { build(OkHttpClient()) }
@@ -27,6 +28,9 @@ internal object ApiClient {
                 .build()
         )
     }
+
+    // Foto hasil upload disimpan sebagai path, misalnya /uploads/abc.jpg. Alamat lain dibiarkan apa adanya.
+    fun photoAddress(photo: String): String = if (photo.startsWith("/")) SERVER + photo else photo
 
     private fun build(client: OkHttpClient): Retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
