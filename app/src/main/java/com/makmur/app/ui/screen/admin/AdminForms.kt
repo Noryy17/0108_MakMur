@@ -10,7 +10,6 @@ data class PlaceForm(
     val id: Long? = null,
     val name: String = "",
     val address: String = "",
-    val openingHours: String = "",
     val photoUrl: String = "",
     // Foto dari galeri. Baru dikirim ke server saat Simpan ditekan.
     val pickedPhoto: PickedPhoto? = null
@@ -18,7 +17,6 @@ data class PlaceForm(
     fun errors(): Map<String, String> = buildMap {
         checkText("name", "Nama tempat makan", name, 100)
         checkText("address", "Alamat", address, 200)
-        if (openingHours.isNotBlank()) checkText("opening_hours", "Jam buka", openingHours, 100)
         checkPhoto(photoUrl)
     }
 }
