@@ -1,132 +1,93 @@
 package com.makmur.app.ui.screen.auth
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.makmur.app.R
+import com.makmur.app.ui.component.PagePadding
+import com.makmur.app.ui.component.PlainButton
+import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.SecondaryButton
+import com.makmur.app.ui.theme.BlockOrange
+import com.makmur.app.ui.theme.BlockPink
+import com.makmur.app.ui.theme.BlockYellow
+import com.makmur.app.ui.theme.InkSoft
 import com.makmur.app.ui.theme.MakMurTheme
+import com.makmur.app.ui.theme.White
 
 @Composable
-fun WelcomeScreen(
-    onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit,
-    onGuestClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Identitas aplikasi
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+fun WelcomeScreen(onLoginClick: () -> Unit, onRegisterClick: () -> Unit, onGuestClick: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(White)) {
+        PlateMosaic(Modifier.weight(1f).fillMaxWidth())
+        Column(Modifier.navigationBarsPadding().padding(start = PagePadding, end = PagePadding, top = 26.dp, bottom = 8.dp)) {
+            Text("Makan enak,\ntetap hemat.", style = MaterialTheme.typography.displaySmall)
             Text(
-                text = "MakMur",
-                fontSize = 46.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
+                "Cek harga warung sekitar kampus sebelum berangkat.",
+                style = MaterialTheme.typography.bodyLarge, color = InkSoft, modifier = Modifier.padding(top = 8.dp, bottom = 22.dp)
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Makan Murah",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Temukan tempat makan enak dan terjangkau sesuai isi dompetmu.",
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // Tombol diletakkan di bawah supaya mudah dijangkau ibu jari (SRS 4.1).
+            PrimaryButton("Masuk", onLoginClick)
+            SecondaryButton("Daftar", onRegisterClick, Modifier.padding(top = 10.dp))
+            PlainButton("Masuk sebagai Guest", onGuestClick, Modifier.padding(top = 6.dp))
         }
+    }
+}
 
-        // Bagian tombol
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 40.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Button(
-                onClick = onLoginClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(
-                    text = "Masuk",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+// Empat piring di atas blok warna. Ukurannya mengikuti sisa tinggi layar.
+@Composable
+private fun PlateMosaic(modifier: Modifier) {
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    BoxWithConstraints(modifier) {
+        val row = ((maxHeight - statusBar) / 2).coerceAtLeast(0.dp)
+        val plate = minOf(maxWidth / 2, row) * 0.9f
+        Column {
+            Row(Modifier.height(row + statusBar)) {
+                MosaicCell(BlockPink, R.drawable.plate_soto, plate, Modifier.weight(1f), statusBar)
+                MosaicCell(BlockOrange, R.drawable.plate_ayam, plate, Modifier.weight(1f), statusBar)
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = onRegisterClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(
-                    text = "Daftar",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            TextButton(
-                onClick = onGuestClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Masuk sebagai Guest",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
+            Row(Modifier.height(row)) {
+                MosaicCell(BlockYellow, R.drawable.plate_campur, plate, Modifier.weight(1f))
+                MosaicCell(BlockPink, R.drawable.plate_bakso, plate, Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun MosaicCell(color: Color, @DrawableRes photo: Int, plate: Dp, modifier: Modifier, top: Dp = 0.dp) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize().background(color).padding(top = top)) {
+        Image(painterResource(photo), contentDescription = null, modifier = Modifier.size(plate).clip(CircleShape))
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun WelcomeScreenPreview() {
-    MakMurTheme {
-        WelcomeScreen(
-            onLoginClick = {},
-            onRegisterClick = {},
-            onGuestClick = {}
-        )
-    }
+    MakMurTheme { WelcomeScreen({}, {}, {}) }
 }
