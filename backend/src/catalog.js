@@ -18,7 +18,7 @@ catalog.get('/:id', async (req, res) => {
     return res.status(400).json({ message: 'ID tempat makan tidak valid.' })
   }
   const [places] = await db.execute(
-    'SELECT place_id, name, address FROM place WHERE place_id = ?', [id]
+    'SELECT place_id, name, address, photo_url, opening_hours FROM place WHERE place_id = ?', [id]
   )
   if (places.length === 0) return res.status(404).json({ message: 'Tempat makan tidak ditemukan.' })
 
