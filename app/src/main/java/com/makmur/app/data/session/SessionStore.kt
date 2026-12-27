@@ -21,6 +21,11 @@ object SessionStore {
 
     val session: StateFlow<Session?> = state.asStateFlow()
 
+    // true kalau sesi diakhiri server, misalnya karena akun masuk di HP lain.
+    @Volatile
+    var endedByServer = false
+        private set
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences("makmur_session", Context.MODE_PRIVATE)
         state.value = try {
@@ -37,7 +42,10 @@ object SessionStore {
     }
 
     @Synchronized
-    fun clear() {
+    fun clear() = remove(endedByServer = false)
+
+    private fun remove(endedByServer: Boolean) {
+        this.endedByServer = endedByServer
         prefs.edit().remove(KEY).apply()
         state.value = null
     }
@@ -59,6 +67,6 @@ object SessionStore {
 
     @Synchronized
     fun expire(oldRefresh: String) {
-        if (state.value?.refreshToken == oldRefresh) clear()
+        if (state.value?.refreshToken == oldRefresh) remove(endedByServer = true)
     }
 }
