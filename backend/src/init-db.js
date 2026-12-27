@@ -12,7 +12,8 @@ async function init() {
     await connection.query(fs.readFileSync('sql/001_user.sql', 'utf8'))
     await connection.query('SELECT user_id, name, email, password_hash, role, refresh_token_hash, refresh_expires_at FROM `user` LIMIT 0')
     await connection.query(fs.readFileSync('sql/002_catalog.sql', 'utf8'))
-    console.log('Database ' + name + ' serta tabel user dan katalog siap.')
+    await connection.query(fs.readFileSync('sql/003_favorite.sql', 'utf8'))
+    console.log('Database ' + name + ' serta tabel user, katalog, dan favorit siap.')
   } finally {
     await connection.end()
   }

@@ -1,14 +1,12 @@
 const express = require('express')
 const db = require('./db')
 const searchCatalog = require('./catalog-search')
+const placeSummaries = require('./place-summary')
 
 const catalog = express.Router()
 
 catalog.get('/', async (req, res) => {
-  const [places] = await db.query(
-    'SELECT place_id, name, address FROM place ORDER BY name, place_id'
-  )
-  res.json({ places })
+  res.json({ places: await placeSummaries() })
 })
 
 // /search harus didaftarkan sebelum /:id supaya tidak dianggap ID.

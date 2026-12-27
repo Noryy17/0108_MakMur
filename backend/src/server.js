@@ -4,6 +4,7 @@ const db = require('./db')
 const auth = require('./auth')
 const catalog = require('./catalog')
 const admin = require('./admin')
+const favorites = require('./favorites')
 
 const app = express()
 app.disable('x-powered-by')
@@ -17,6 +18,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', auth)
 app.use('/api/places', catalog)
 app.use('/api/admin', admin)
+app.use('/api/favorites', favorites)
 app.use((req, res) => res.status(404).json({ message: 'Endpoint tidak ditemukan.' }))
 app.use((error, req, res, next) => {
   if (error.status === 400 || error.status === 413) {

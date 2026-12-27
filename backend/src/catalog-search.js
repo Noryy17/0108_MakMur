@@ -61,11 +61,23 @@ async function searchCatalog(req, res) {
   }
   const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : ''
   const [menus] = await db.execute(
-    'SELECT m.menu_id, m.name, m.price, p.place_id, p.name AS place_name ' +
+    'SELECT m.menu_id, m.name, m.price, m.photo_url, p.place_id, p.name AS place_name ' +
     'FROM menu m JOIN place p ON p.place_id = m.place_id' + where +
     ' ORDER BY m.price, m.name, m.menu_id',
     values
   )
+
+  // Label kategori setiap menu, dipakai kartu di halaman Kategori.
+  if (menus.length) {
+    const [labels] = await db.query(
+      'SELECT mc.menu_id, c.name FROM menu_category mc JOIN category c ON c.category_id = mc.category_id ' +
+      'WHERE mc.menu_id IN (?) ORDER BY c.type, c.name',
+      [menus.map(menu => menu.menu_id)]
+    )
+    for (const menu of menus) {
+      menu.categories = labels.filter(label => label.menu_id === menu.menu_id).map(label => label.name)
+    }
+  }
 
   // Warung tanpa menu tetap bisa ditemukan lewat nama ketika filter tidak aktif.
   let places = []

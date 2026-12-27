@@ -1,22 +1,32 @@
 const db = require('./db')
 
+// Foto contoh dari Unsplash, dipotong tepat di piringnya. Fotografernya dicatat di docs/licenses.
+const photo = (id, x, y, zoom) =>
+  `https://images.unsplash.com/photo-${id}?w=600&h=600&fit=crop&crop=focalpoint` +
+  `&fp-x=${x}&fp-y=${y}&fp-z=${zoom}&q=80&fm=webp`
+
 // Data rekaan untuk demo lokal. Jangan dipakai sebagai rekomendasi warung sungguhan.
 const samplePlaces = [
   {
     name: 'Demo Warung Nasi Pojok',
     address: 'Contoh alamat — Area kampus UMY',
     menus: [
-      { name: 'Nasi Ayam Goreng', price: 15000, categories: ['Asin & Gurih', 'Goreng'] },
-      { name: 'Nasi Telur Balado', price: 12000, categories: ['Pedas'] }
+      { name: 'Nasi Ayam Goreng', price: 15000, categories: ['Asin & Gurih', 'Goreng'],
+        photo: photo('1666239308345-c4c12ef3e177', 0.5, 0.52, 1.08) },
+      { name: 'Nasi Telur Balado', price: 12000, categories: ['Pedas'],
+        photo: photo('1569058242252-623df46b5025', 0.56, 0.52, 1.06) }
     ]
   },
   {
     name: 'Demo Kedai Kuah Kampus',
     address: 'Contoh alamat — Area Kasihan, Bantul',
     menus: [
-      { name: 'Soto Ayam', price: 14000, categories: ['Asin & Gurih', 'Kuah'] },
-      { name: 'Bakso Kuah', price: 25000, categories: ['Asin & Gurih', 'Kuah'] },
-      { name: 'Es Teh Manis', price: 4000, categories: ['Manis'] }
+      { name: 'Soto Ayam', price: 14000, categories: ['Asin & Gurih', 'Kuah'],
+        photo: photo('1737588462384-7bdfb17ddcd2', 0.575, 0.645, 1.22) },
+      { name: 'Bakso Kuah', price: 25000, categories: ['Asin & Gurih', 'Kuah'],
+        photo: photo('1747317368514-590dad462536', 0.515, 0.605, 1.02) },
+      { name: 'Es Teh Manis', price: 4000, categories: ['Manis'],
+        photo: photo('1741241858511-13978ec7a067', 0.51, 0.53, 1.12) }
     ]
   }
 ]
@@ -59,8 +69,8 @@ async function seed() {
         )
         if (matches.length) continue
         const [inserted] = await connection.execute(
-          'INSERT INTO menu (place_id, name, price, verified_at) VALUES (?, ?, ?, ?)',
-          [placeId, menu.name, menu.price, '2026-12-15']
+          'INSERT INTO menu (place_id, name, price, photo_url, verified_at) VALUES (?, ?, ?, ?, ?)',
+          [placeId, menu.name, menu.price, menu.photo, '2026-12-15']
         )
         for (const category of menu.categories) {
           await connection.execute(
