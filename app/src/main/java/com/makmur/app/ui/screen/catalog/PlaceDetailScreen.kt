@@ -139,7 +139,6 @@ private fun PlaceInfo(place: FoodPlace, latest: String?) {
                 }
             )
         }
-        if (!place.openingHours.isNullOrBlank()) InfoRow(R.drawable.ic_clock, place.openingHours)
         if (latest != null) InfoRow(R.drawable.ic_shield, "Harga dicek " + formatShortDate(latest), Green)
     }
     HorizontalDivider()
