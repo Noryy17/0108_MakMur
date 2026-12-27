@@ -1,72 +1,126 @@
-# MakMur • API akun untuk pengembangan lokal
+# Backend MakMur
 
-Paket ini mengerjakan tabel user dan alur autentikasi dari SRS MakMur v0.3, Lampiran C.1. Form di Android perlu dihubungkan lewat Retrofit pada batch berikutnya.
+REST API untuk aplikasi Android MakMur. Dibuat dengan Node.js, Express 5, dan MySQL. Gambaran seluruh proyek ada di [README utama](../README.md).
 
-## Mulai dari Windows
+## Mulai
 
-Gunakan Node.js 20 atau lebih baru, npm, XAMPP MySQL, dan Postman Desktop. Buka folder backend di VS Code, lalu pilih Terminal → New Terminal. Pastikan package.json ada di folder terminal. Jalankan MySQL dari XAMPP Control Panel. Apache diperlukan jika ingin membuka phpMyAdmin.
+Perlu Node.js 20 atau lebih baru dan MySQL dari XAMPP yang sudah menyala. Jalankan dari folder `backend`:
 
-1. Jalankan `npm ci` untuk memasang dependensi sesuai package-lock.json.
-2. Jalankan `npm run setup` untuk membuat .env dan kunci JWT acak. Mengulang perintah ini mempertahankan .env yang ada.
-3. Buka .env dan sesuaikan DB_USER, DB_PASSWORD, dan DB_PORT. Nilai awal untuk komputer lokal adalah root, kata sandi kosong, port 3306. Jika password mengandung #, bungkus nilainya dengan tanda kutip. Pakai nama DB baru kalau sudah ada tabel user berbeda di makmur.
-4. Jalankan `npm run db:init`. Perintah ini membuat database dan tabel user jika belum ada, lalu memeriksa keberadaan kolom. Akun database perlu izin membuat database dan tabel. Tidak ada DROP atau pengosongan data.
-5. Jalankan `npm start`. Biarkan terminal ini terbuka. Buka http://127.0.0.1:3007/api/health untuk melihat status database. Gunakan Ctrl+C untuk berhenti. Untuk menjalankan ulang, cukup nyalakan MySQL dan jalankan npm start dari folder backend.
+| Urutan | Perintah | Kegunaan |
+|---|---|---|
+| 1 | `npm.cmd ci` | Memasang paket sesuai `package-lock.json` |
+| 2 | `npm.cmd run setup` | Membuat `.env` dan kunci JWT acak. `.env` yang sudah ada tidak diubah |
+| 3 | `npm.cmd run db:init` | Membuat database dan tabel yang belum ada. Data lama tidak dihapus |
+| 4 | `npm.cmd run db:seed:catalog` | Mengisi dua warung contoh. Boleh dilewati |
+| 5 | `npm.cmd start` | Menyalakan server di <http://127.0.0.1:3007/api/health> |
 
-Jika PowerShell memblokir npm.ps1, pilih Command Prompt lewat menu terminal atau ketik npm.cmd sebagai pengganti npm. Jika PORT diubah, sesuaikan juga baseUrl di collection. File .env hanya untuk laptop pengembang. Bila .gitignore di root mengabaikan semua .env.*, pastikan .env.example dari folder ini masuk daftar Git dan .env tetap diabaikan.
+Setelah pemasangan pertama, cukup nyalakan MySQL lalu jalankan `npm.cmd start`. Tekan Ctrl+C untuk berhenti.
 
-## Uji di Postman
+### Isi `.env`
 
-Import postman/MakMur-Auth.postman_collection.json. Pilih Run collection dan jalankan semua permintaan sesuai urutan, satu iterasi, tanpa environment tambahan. Gunakan database khusus pengembangan. Setiap putaran menghasilkan satu akun dummy baru. Request 01 menyiapkan alamat email unik. Request 03 menampilkan email akun yang baru dibuat. Gunakan data dummy di body request 09 untuk masuk ulang. Token diambil secara otomatis dan variabel token dibersihkan di akhir putaran.
+| Nama | Keterangan |
+|---|---|
+| `PORT` | Port API. Aplikasi Android memakai 3007 |
+| `DB_HOST`, `DB_PORT` | Alamat MySQL. Contohnya 3307, bawaan XAMPP 3306 |
+| `DB_USER`, `DB_PASSWORD` | Akun MySQL. Beri tanda kutip kalau password mengandung `#` |
+| `DB_NAME` | Nama database, biasanya `makmur` |
+| `JWT_SECRET` | Kunci token, minimal 32 karakter. Diisi otomatis oleh `setup` |
 
-Target hasil adalah 17 request dan 29 pemeriksaan lulus. HTTP 400, 401 dan 409 memang diharapkan pada beberapa skenario. Cek hasil pengujian pada bagian Test Results. Jika ada kegagalan, cek permintaan pertama yang gagal kemudian ulangi dari 01.
+File `.env` hanya untuk laptopmu dan tidak ikut ke Git.
 
-Di phpMyAdmin buka database makmur → tabel user → Browse. Untuk mengecek tanpa menampilkan hash, gunakan tab SQL pada database makmur dan jalankan perintah berikut.
+### Menjadikan akun sebagai Admin
 
-```sql
-SELECT user_id, name, email, role, CHAR_LENGTH(password_hash) AS panjang_hash,
-       refresh_token_hash IS NULL AS sesi_selesai
-FROM `user` ORDER BY user_id DESC LIMIT 5;
+Daftarkan akunnya lewat aplikasi, lalu jalankan:
+
+```powershell
+npm.cmd run admin:grant -- email@contoh.com
 ```
 
-Sesudah request 17, akun baru memiliki role user, panjang hash 60, dan sesi_selesai bernilai 1.
+Tidak ada endpoint untuk ini, jadi hanya pemegang laptop server yang bisa melakukannya.
 
-## Alur kode
+## Daftar endpoint
 
-- src/server.js menerima permintaan HTTP dan meneruskan rute /api/auth ke src/auth.js.
-- src/validation.js memeriksa nama, email, dan sandi. Penggunaan angka dalam nama ditolak. Nama dengan spasi, tanda hubung, dan apostrof diterima. Email dirapikan dan diubah menjadi huruf kecil. Karakter kata sandi dipertahankan. Batas teknis 72 byte mencegah pemotongan sandi oleh bcrypt.
-- src/auth.js menyimpan hash bcrypt dan memeriksa sandi saat login. Registrasi publik hanya menghasilkan role user. Pengiriman role dari klien ditolak.
-- src/db.js membuat koneksi MySQL yang digunakan ulang. Tanda ? pada perintah SQL adalah tempat nilai masukan yang dikirim secara terpisah.
-- src/session.js membuat dan memverifikasi JWT. Pilihan implementasi lokal mengikuti usulan satu sesi aktif per akun. Access token berlaku 15 menit, refresh token 7 hari. Login baru atau refresh mengganti sesi lama. Sesudah refresh, Android perlu menyimpan kedua token baru. Logout membutuhkan access token yang masih valid. Bila access token kedaluwarsa, lakukan refresh lebih dulu.
-- Android menyimpan status form di AuthFormScreen. Di tahap integrasi, tampilkan kesalahan field dari objek errors jika backend menolak data.
+Alamat dasarnya `http://127.0.0.1:3007/api`. Dari emulator Android, alamatnya `http://10.0.2.2:3007/api`. Rute User dan Admin memerlukan header `Authorization: Bearer <accessToken>`.
 
-## Kontrak API
-
-Semua alamat memakai awalan http://127.0.0.1:3007/api di komputer. Untuk Android Emulator, alamat Retrofit nantinya http://10.0.2.2:3007/api/. Body memakai JSON.
-
-| Metode | Rute | Data | Sukses |
+| Metode | Rute | Akses | Kegunaan |
 |---|---|---|---|
-| GET | /health | — | 200, status database |
-| POST | /auth/register | name, email, password | 201, message dan user |
-| POST | /auth/login | email, password | 200, user, accessToken dan refreshToken |
-| GET | /auth/me | Authorization Bearer accessToken | 200, user |
-| POST | /auth/refresh | refreshToken | 200, pasangan token baru |
-| POST | /auth/logout | Authorization Bearer accessToken | 200, message |
+| GET | `/health` | Umum | Memeriksa server dan database |
+| POST | `/auth/register` | Umum | Mendaftar akun User |
+| POST | `/auth/login` | Umum | Masuk dan menerima dua token |
+| POST | `/auth/refresh` | Umum | Menukar refresh token dengan pasangan baru |
+| GET | `/auth/me` | User | Data akun yang sedang masuk |
+| POST | `/auth/logout` | User | Mengakhiri sesi |
+| GET | `/places` | Umum | Daftar tempat makan |
+| GET | `/places/:id` | Umum | Detail dan semua menunya |
+| GET | `/places/search` | Umum | Mencari dan memfilter. Parameter: `q`, `taste`, `serving`, `maxPrice` |
+| GET | `/favorites` | User | Daftar favorit |
+| PUT, DELETE | `/favorites/:placeId` | User | Menyimpan atau menghapus favorit |
+| POST | `/submissions` | User | Mengirim usulan warung, saran, atau kritik |
+| POST | `/admin/places` | Admin | Menambah tempat makan |
+| PUT, DELETE | `/admin/places/:id` | Admin | Mengubah atau menghapus tempat makan |
+| POST | `/admin/places/:id/menus` | Admin | Menambah menu |
+| PUT, DELETE | `/admin/menus/:id` | Admin | Mengubah atau menghapus menu |
+| GET, POST | `/admin/categories` | Admin | Melihat dan menambah kategori |
+| PUT, DELETE | `/admin/categories/:id` | Admin | Mengubah atau menghapus kategori |
+| POST | `/admin/photos` | Admin | Mengunggah foto JPG atau PNG, maksimal 5 MB |
+| GET | `/admin/submissions` | Admin | Daftar pengajuan |
+| GET | `/admin/submissions/:id` | Admin | Detail pengajuan |
+| PUT | `/admin/submissions/:id/status` | Admin | Menandai `reviewed` atau `pending` |
 
-## Jika ada kendala
+`maxPrice` hanya menerima 15000, 25000, atau 35000. Foto yang diunggah bisa dibuka lewat `/uploads/<nama file>`, tanpa awalan `/api`.
+
+Kiriman yang salah dijawab dengan status 400. Bentuknya sama di semua rute, dan `errors` hanya ada kalau kesalahannya bisa ditunjuk per kolom:
+
+```json
+{
+  "message": "Periksa kembali isian kamu.",
+  "errors": { "price": "Pesan untuk kolom harga" }
+}
+```
+
+Status lain yang dipakai: 401 belum masuk atau sesi berakhir, 403 bukan Admin, 404 data tidak ada, 409 data ganda atau masih dipakai.
+
+## Isi folder `src`
+
+| File | Tugas |
+|---|---|
+| `server.js`, `config.js`, `db.js` | Menyalakan server, membaca `.env`, dan membuka koneksi MySQL |
+| `auth.js`, `session.js`, `validation.js` | Akun, token, pemeriksaan hak akses, dan validasi data akun |
+| `catalog.js`, `catalog-search.js`, `place-summary.js` | Daftar, detail, pencarian, dan ringkasan kartu warung |
+| `favorites.js`, `submissions.js` | Favorit dan pengajuan pengguna |
+| `admin.js`, `catalog-validation.js`, `transaction.js` | Pengelolaan data oleh Admin |
+| `photos.js` | Menyimpan foto dan membersihkan file yang tidak dipakai lagi |
+| `setup.js`, `init-db.js`, `seed-catalog.js`, `make-admin.js` | Perintah npm di atas |
+
+Kata sandi disimpan sebagai hash bcrypt. Semua masukan pengguna dikirim ke MySQL secara terpisah dari perintah SQL-nya, sehingga tidak bisa mengubah isi perintah.
+
+## Pengujian
+
+```powershell
+npm.cmd test
+```
+
+Ada 33 tes. MySQL harus menyala, tetapi server tidak perlu. Tes membuat database `makmur_test`, menyalakan servernya sendiri di port 3017, lalu membersihkannya lagi. Database `makmur` tidak disentuh.
+
+### Postman
+
+Import dua file di folder `postman`, lalu jalankan dengan **Run collection** sambil server menyala. Jalankan semua permintaan berurutan, satu putaran saja.
+
+| Koleksi | Isi | Persiapan |
+|---|---|---|
+| `MakMur-Auth` | 17 permintaan, 29 pemeriksaan | Tidak ada |
+| `MakMur-Katalog-Admin` | 38 permintaan, 57 pemeriksaan | Isi `adminEmail` dan `adminPassword` di tab Variables, kolom Current value |
+
+Status 400, 401, 403, 404, dan 409 memang diharapkan pada beberapa permintaan. Koleksi kedua menghapus lagi tempat makan, kategori, dan menu yang dibuatnya. Setiap putaran meninggalkan satu akun dummy, dan koleksi kedua juga meninggalkan satu pengajuan dummy.
+
+Masuk lewat Postman mengakhiri sesi akun yang sama di aplikasi, karena satu akun hanya punya satu sesi aktif.
+
+## Kalau ada kendala
 
 | Pesan | Yang diperiksa |
 |---|---|
-| ECONNREFUSED pada db:init | MySQL aktif dan DB_PORT benar |
-| ER_ACCESS_DENIED_ERROR | DB_USER dan DB_PASSWORD sesuai XAMPP |
-| EADDRINUSE | Port API sedang dipakai. Tutup proses lama atau ubah PORT dan baseUrl |
-| ER_BAD_FIELD_ERROR | Struktur tabel lama berbeda. Pakai DB_NAME baru untuk latihan |
-| HTTP 500 pada health | Periksa kode error terminal dan jalankan db:init bila tabel belum tersedia |
-
-## Roadmap progres
-
-1. Welcome Screen sudah tampil di emulator.
-2. Validasi dan navigasi Android perlu dicek di emulator.
-3. Server, koneksi, dan tabel user siap dicoba di XAMPP. Tabel katalog menyusul.
-4. Register, login, profil, refresh, dan logout tersedia untuk uji Postman. Pembatasan rute Admin akan diuji saat rute katalog dibuat.
-5. Berikutnya sambungkan Android ke API melalui Retrofit, repository, dan ViewModel.
-6. Lanjutkan katalog, filter, Admin, favorit, pengajuan, uji akhir, dan dokumentasi demo.
+| `ECONNREFUSED` | MySQL di XAMPP sudah menyala dan `DB_PORT` benar |
+| `ER_ACCESS_DENIED_ERROR` | `DB_USER` dan `DB_PASSWORD` sesuai dengan MySQL |
+| `EADDRINUSE` | Server lama masih menyala di terminal lain. Tutup dulu |
+| `ER_BAD_FIELD_ERROR` atau `ER_NO_SUCH_TABLE` | Jalankan `npm.cmd run db:init`, lalu nyalakan ulang server |
+| PowerShell menolak `npm` | Ketik `npm.cmd` seperti contoh di atas |
