@@ -1,10 +1,14 @@
 package com.makmur.app.ui.screen.admin
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.makmur.app.data.admin.PickedPhoto
+import com.makmur.app.data.admin.readPhoto
 import com.makmur.app.data.toApiError
 import com.makmur.app.ui.screen.catalog.CatalogState
 import kotlinx.coroutines.CancellationException
@@ -24,6 +28,8 @@ abstract class AdminViewModel<T> : ViewModel() {
     var error by mutableStateOf<String?>(null)
         private set
     var fieldErrors by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+    var readingPhoto by mutableStateOf(false)
         private set
 
     protected abstract suspend fun fetch(): T
@@ -46,6 +52,21 @@ abstract class AdminViewModel<T> : ViewModel() {
         notice = null
         error = null
         fieldErrors = emptyMap()
+    }
+
+    // Menyiapkan foto yang dipilih dari galeri. onReady memasukkannya ke formulir.
+    protected fun openPhoto(context: Context, uri: Uri, onReady: (PickedPhoto) -> Unit) {
+        readingPhoto = true
+        viewModelScope.launch {
+            val photo = readPhoto(context.applicationContext, uri)
+            readingPhoto = false
+            if (photo != null) {
+                onReady(photo)
+                fieldErrors = fieldErrors - "photo_url"
+            } else {
+                fieldErrors = fieldErrors + ("photo_url" to "Foto ini tidak bisa dibaca. Coba pilih yang lain.")
+            }
+        }
     }
 
     // Kalau isian salah, permintaan tidak dikirim dan kolom yang salah ditandai.
