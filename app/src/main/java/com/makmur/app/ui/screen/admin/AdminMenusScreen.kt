@@ -8,15 +8,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -37,9 +39,19 @@ import com.makmur.app.data.admin.AdminRepository
 import com.makmur.app.data.admin.MenuInput
 import com.makmur.app.data.catalog.FoodMenu
 import com.makmur.app.data.catalog.FoodPlace
+import com.makmur.app.ui.component.CheckedText
+import com.makmur.app.ui.component.ChoiceChip
+import com.makmur.app.ui.component.ErrorText
+import com.makmur.app.ui.component.PillField
+import com.makmur.app.ui.component.PlateTile
+import com.makmur.app.ui.component.PriceText
+import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.SecondaryButton
+import com.makmur.app.ui.component.blockColor
 import com.makmur.app.ui.format.formatDate
-import com.makmur.app.ui.format.formatRupiah
 import com.makmur.app.ui.screen.catalog.CatalogState
+import com.makmur.app.ui.theme.InkSoft
+import com.makmur.app.ui.theme.PinkDeep
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -105,6 +117,7 @@ class AdminMenusViewModel(handle: SavedStateHandle) : AdminViewModel<AdminMenus>
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AdminMenusScreen(onBack: () -> Unit, vm: AdminMenusViewModel = viewModel()) {
     LaunchedEffect(vm) { vm.load() }
@@ -116,29 +129,32 @@ fun AdminMenusScreen(onBack: () -> Unit, vm: AdminMenusViewModel = viewModel()) 
         return
     }
 
-    AdminPage(ready?.place?.name ?: "Kelola menu", onBack, vm.notice, vm.error) {
+    AdminPage("Kelola menu", onBack, subtitle = ready?.place?.name, notice = vm.notice, error = vm.error) {
         adminContent(vm.data, vm::load) { data ->
-            item {
-                Button(onClick = { vm.openForm() }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text("Tambah menu")
-                }
-            }
-            if (data.menus.isEmpty()) item { Text("Belum ada menu.") }
-            items(data.menus, key = { it.id }) { menu ->
-                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                        Text(menu.name, style = MaterialTheme.typography.titleMedium)
-                        Text(formatRupiah(menu.price), color = MaterialTheme.colorScheme.primary)
-                        if (menu.categories.isNotEmpty()) Text(menu.categories.joinToString(" · ") { it.name })
-                        Text("Harga diverifikasi " + formatDate(menu.verifiedAt), style = MaterialTheme.typography.bodySmall)
-                        Row {
-                            TextButton(onClick = { vm.openForm(menu) }, enabled = !vm.busy) { Text("Ubah") }
-                            TextButton(onClick = { vm.askDelete(menu) }, enabled = !vm.busy) {
-                                Text("Hapus", color = MaterialTheme.colorScheme.error)
-                            }
+            item { PrimaryButton("Tambah menu", { vm.openForm() }, Modifier.padding(bottom = 4.dp), enabled = !vm.busy) }
+            if (data.menus.isEmpty()) item { Text("Belum ada menu.", color = InkSoft, modifier = Modifier.padding(top = 14.dp)) }
+            itemsIndexed(data.menus, key = { _, menu -> menu.id }) { index, menu ->
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 14.dp)) {
+                    PlateTile(menu.photoUrl, blockColor(index), Modifier.size(76.dp), RoundedCornerShape(18.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(menu.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            PriceText(menu.price)
+                        }
+                        Text(
+                            menu.categories.joinToString(", ") { it.name }.ifEmpty { "Tanpa kategori" },
+                            style = MaterialTheme.typography.bodySmall, color = InkSoft
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            CheckedText(menu.verifiedAt)
+                            AdminLinks(vm.busy, onEdit = { vm.openForm(menu) }, onDelete = { vm.askDelete(menu) })
                         }
                     }
                 }
+                HorizontalDivider()
             }
         }
     }
@@ -160,60 +176,43 @@ private fun MenuFormPage(form: MenuForm, categories: List<AdminCategory>, vm: Ad
 
     AdminPage(if (form.id == null) "Tambah menu" else "Ubah menu", close) {
         item {
-            AdminTextField("Nama menu", form.name, { vm.edit(form.copy(name = it)) }, vm.fieldErrors["name"], !vm.busy)
-        }
-        item {
-            AdminTextField(
-                "Harga (rupiah)", form.price, { vm.edit(form.copy(price = it)) }, vm.fieldErrors["price"],
-                !vm.busy, hint = "Contoh: 15000", keyboard = KeyboardType.Number
-            )
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Tanggal verifikasi harga", style = MaterialTheme.typography.titleSmall)
-                OutlinedButton(onClick = { pickingDate = true }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(formatDate(form.verifiedAt))
-                }
-                Text(
-                    vm.fieldErrors["verified_at"] ?: "Isi dengan tanggal harga dicek langsung di warung.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if ("verified_at" in vm.fieldErrors) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                PillField("Nama menu", form.name, { vm.edit(form.copy(name = it)) }, error = vm.fieldErrors["name"], enabled = !vm.busy)
+                PillField(
+                    "Harga (rupiah)", form.price, { vm.edit(form.copy(price = it)) }, error = vm.fieldErrors["price"],
+                    enabled = !vm.busy, hint = "Contoh: 15000", keyboard = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
-            }
-        }
-        item {
-            Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Tanggal verifikasi harga", style = MaterialTheme.typography.titleMedium)
+                    SecondaryButton(formatDate(form.verifiedAt), { pickingDate = true }, enabled = !vm.busy)
+                    Text(
+                        vm.fieldErrors["verified_at"] ?: "Isi dengan tanggal harga dicek langsung di warung.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if ("verified_at" in vm.fieldErrors) PinkDeep else InkSoft
+                    )
+                }
                 listOf("rasa" to "Rasa", "penyajian" to "Penyajian").forEach { (type, label) ->
-                    Text(label, style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        categories.filter { it.type == type }.forEach { category ->
-                            val selected = category.id in form.categoryIds
-                            FilterChip(
-                                selected = selected,
-                                enabled = !vm.busy,
-                                onClick = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(label, style = MaterialTheme.typography.titleMedium)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            categories.filter { it.type == type }.forEach { category ->
+                                val selected = category.id in form.categoryIds
+                                ChoiceChip(category.name, selected, enabled = !vm.busy, role = Role.Checkbox, onClick = {
                                     val ids = if (selected) form.categoryIds - category.id else form.categoryIds + category.id
                                     vm.edit(form.copy(categoryIds = ids))
-                                },
-                                label = { Text(category.name) }
-                            )
+                                })
+                            }
                         }
                     }
                 }
-                vm.fieldErrors["category_ids"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        }
-        item {
-            AdminTextField(
-                "Tautan foto (opsional)", form.photoUrl, { vm.edit(form.copy(photoUrl = it)) },
-                vm.fieldErrors["photo_url"], !vm.busy, hint = "Diawali https://", keyboard = KeyboardType.Uri
-            )
-        }
-        vm.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
-        item {
-            Button(onClick = vm::save, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                Text(if (vm.busy) "Menyimpan…" else "Simpan")
+                vm.fieldErrors["category_ids"]?.let { ErrorText(it) }
+                PillField(
+                    "Tautan foto (opsional)", form.photoUrl, { vm.edit(form.copy(photoUrl = it)) },
+                    error = vm.fieldErrors["photo_url"], enabled = !vm.busy, hint = "Diawali https://. Foto dari atas paling pas untuk piring.",
+                    keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
+                vm.error?.let { ErrorText(it) }
+                PrimaryButton(if (vm.busy) "Menyimpan…" else "Simpan", vm::save, enabled = !vm.busy)
             }
         }
     }
@@ -247,11 +246,10 @@ private fun VerificationDateDialog(initial: LocalDate, onDismiss: () -> Unit, on
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
-                onClick = { state.selectedDateMillis?.let { onPicked(toDate(it)) } },
-                enabled = state.selectedDateMillis != null
+                onClick = { state.selectedDateMillis?.let { onPicked(toDate(it)) } }, enabled = state.selectedDateMillis != null
             ) { Text("Pilih") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal", color = InkSoft) } }
     ) { DatePicker(state = state) }
 }
 
