@@ -20,7 +20,7 @@
   <a href="#tampilan">Tampilan</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
-  <a href="#progres">Progres</a> ·
+  <a href="#progress-mingguan">Progress</a> ·
   <a href="#ketentuan-proyek">Ketentuan</a> ·
   <a href="#pengujian">Pengujian</a> ·
   <a href="#menjalankan-proyek">Menjalankan</a> ·
@@ -176,22 +176,83 @@ Kode server ada di repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_Ma
 
 </details>
 
-## Progres
+## Progress mingguan
 
-Disusun dari kode di [riwayat commit](https://github.com/Noryy17/0108_MakMur/commits/master). Pertemuan 9 sampai 11 masih tahap rancangan, jadi belum ada kode.
+Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahannya.
 
-| Pertemuan | Dikerjakan | Yang dibuat |
-|---|---|---|
-| 9 (12 Nov) | 14 Nov | Draf awal SRS |
-| 10 (19 Nov) | 23–24 Nov | SRS versi 0.2 dan 0.3, ruang lingkup menjadi enam fitur utama |
-| 11 (26 Nov) | – | Belum ada kode |
-| 12 (3 Des) | 3 Des | Proyek Android, warna dan tema (`Color.kt`, `Theme.kt`), layar pembuka (`WelcomeScreen.kt`) |
-| 13 (10 Des) | 14 Des | Navigation Compose, formulir masuk dan daftar (`AuthFormScreen.kt`), Home awal untuk Guest |
-| | 15 Des | Validasi formulir, rute antarlayar (`MakMurNavHost.kt`), daftar dan masuk lewat API (`AuthApi.kt`, `AuthRepository.kt`, `AuthViewModel.kt`) |
-| 14 (17 Des) | 21 Des | Koneksi API bersama (`ApiClient.kt`), katalog tempat makan dan menu (`CatalogRepository.kt`, `CatalogViewModel.kt`) |
-| 15 (24 Des) | 24 Des | Pencarian dan filter (`CatalogSearchViewModel.kt`), layar Admin (`AdminViewModel.kt`), sesi login yang bertahan (`SessionStore.kt`, `TokenRefresher.kt`) |
-| | 27 Des | Favorit (`FavoritesViewModel.kt`), pengajuan (`SubmissionViewModel.kt`), foto (`MenuPhoto.kt`), menu bawah (`MakMurBottomBar.kt`), desain ulang, pengujian, dan panduan |
-| 16 (31 Des) | | Presentasi |
+### Minggu 1, Pertemuan 9 (12–18 November 2026)
+
+**14 November 2026**
+
+- **Rancangan awal**: Draf SRS versi 0.1. Belum ada commit karena masih tahap rancangan.
+
+### Minggu 2, Pertemuan 10 (19–25 November 2026)
+
+**23 November 2026**
+
+- **SRS versi 0.2**: Bab 1 sampai 6 dan Appendix A disatukan.
+
+**24 November 2026**
+
+- **SRS versi 0.3**: Ruang lingkup menjadi enam fitur utama, ditambah tabel pertukaran data JSON dan kriteria pengujian.
+
+### Minggu 3, Pertemuan 11 (26 November – 2 Desember 2026)
+
+- **Persiapan**: Rancangan sudah selesai. Belum ada commit.
+
+### Minggu 4, Pertemuan 12 (3–9 Desember 2026)
+
+**3 Desember 2026**
+
+- **Proyek dan tema** ([`79ddfc4`](https://github.com/Noryy17/0108_MakMur/commit/79ddfc4), [`5cd7ad7`](https://github.com/Noryy17/0108_MakMur/commit/5cd7ad7), [`24a0f6e`](https://github.com/Noryy17/0108_MakMur/commit/24a0f6e)): Proyek Android dibuat, lalu warna MakMur dan tema Material 3 (`Color.kt`, `Theme.kt`).
+- **Layar pembuka** ([`186f790`](https://github.com/Noryy17/0108_MakMur/commit/186f790), [`fb536ff`](https://github.com/Noryy17/0108_MakMur/commit/fb536ff)): `WelcomeScreen` dengan pilihan masuk, daftar, dan Guest, lalu dijadikan layar pertama.
+
+### Minggu 5, Pertemuan 13 (10–16 Desember 2026)
+
+**14 Desember 2026**
+
+- **Navigasi dan formulir** ([`5540a8f`](https://github.com/Noryy17/0108_MakMur/commit/5540a8f), [`f83547d`](https://github.com/Noryy17/0108_MakMur/commit/f83547d), [`000ba1e`](https://github.com/Noryy17/0108_MakMur/commit/000ba1e)): Navigation Compose, formulir masuk dan daftar (`AuthFormScreen`), serta Home awal untuk Guest.
+
+**15 Desember 2026**
+
+- **Alur masuk** ([`f8f837a`](https://github.com/Noryy17/0108_MakMur/commit/f8f837a), [`af8b214`](https://github.com/Noryy17/0108_MakMur/commit/af8b214)): Tombol di layar pembuka tersambung ke formulir, lalu isian formulir divalidasi.
+- **Backend akun** ([`af7549b`](https://github.com/Noryy17/0108_MakMur/commit/af7549b)): Daftar, masuk, dan refresh token memakai Express, MySQL, dan JWT.
+- **Aplikasi tersambung ke API** ([`3df15e4`](https://github.com/Noryy17/0108_MakMur/commit/3df15e4), [`cf4aa0d`](https://github.com/Noryy17/0108_MakMur/commit/cf4aa0d), [`9fd3631`](https://github.com/Noryy17/0108_MakMur/commit/9fd3631), [`6f2e6dd`](https://github.com/Noryy17/0108_MakMur/commit/6f2e6dd)): Retrofit, `AuthViewModel`, serta daftar, masuk, dan keluar lewat API.
+
+### Minggu 6, Pertemuan 14 (17–23 Desember 2026)
+
+**21 Desember 2026**
+
+- **Katalog di server** ([`9a67d81`](https://github.com/Noryy17/0108_MakMur/commit/9a67d81), [`f939eb9`](https://github.com/Noryy17/0108_MakMur/commit/f939eb9), [`33e85e4`](https://github.com/Noryy17/0108_MakMur/commit/33e85e4)): Tabel katalog, data contoh, dan endpoint `/api/places`.
+- **Katalog di aplikasi** ([`aadc390`](https://github.com/Noryy17/0108_MakMur/commit/aadc390), [`1af4717`](https://github.com/Noryy17/0108_MakMur/commit/1af4717), [`0edf228`](https://github.com/Noryy17/0108_MakMur/commit/0edf228)): Daftar tempat makan dan menu dari API, ditambah rute profil dan detail.
+- **Koneksi API bersama** ([`187f23b`](https://github.com/Noryy17/0108_MakMur/commit/187f23b), [`b30c977`](https://github.com/Noryy17/0108_MakMur/commit/b30c977), [`afdd67d`](https://github.com/Noryy17/0108_MakMur/commit/afdd67d)): `ApiClient` dipakai bersama oleh `AuthRepository` dan `CatalogRepository`.
+- **Pesan dan warna** ([`4e78a7e`](https://github.com/Noryy17/0108_MakMur/commit/4e78a7e), [`aa40fcf`](https://github.com/Noryy17/0108_MakMur/commit/aa40fcf), [`fddc218`](https://github.com/Noryy17/0108_MakMur/commit/fddc218), [`c35bbc8`](https://github.com/Noryy17/0108_MakMur/commit/c35bbc8), [`c2e5497`](https://github.com/Noryy17/0108_MakMur/commit/c2e5497)): Pesan setelah berhasil daftar, warna tambahan, dan warna bilah sistem.
+
+### Minggu 7, Pertemuan 15 (24–30 Desember 2026)
+
+**24 Desember 2026**
+
+- **Pencarian dan filter** ([`a93eb82`](https://github.com/Noryy17/0108_MakMur/commit/a93eb82)): Cari nama warung atau menu, lalu saring rasa, penyajian, dan harga.
+- **Admin dan sesi login** ([`2efa02c`](https://github.com/Noryy17/0108_MakMur/commit/2efa02c), [`87faded`](https://github.com/Noryy17/0108_MakMur/commit/87faded)): Kelola tempat makan, kategori, dan menu. Sesi login bertahan walau aplikasi ditutup.
+
+**27 Desember 2026**
+
+- **Favorit** ([`24012cc`](https://github.com/Noryy17/0108_MakMur/commit/24012cc), [`2f25015`](https://github.com/Noryy17/0108_MakMur/commit/2f25015), [`4898f6f`](https://github.com/Noryy17/0108_MakMur/commit/4898f6f), [`6f10e2e`](https://github.com/Noryy17/0108_MakMur/commit/6f10e2e)): Simpan dan hapus warung favorit lewat `FavoritesViewModel`.
+- **Warna, font, dan ikon** ([`66cfc29`](https://github.com/Noryy17/0108_MakMur/commit/66cfc29), [`c7a5f43`](https://github.com/Noryy17/0108_MakMur/commit/c7a5f43), [`c85670d`](https://github.com/Noryy17/0108_MakMur/commit/c85670d), [`9fa0e76`](https://github.com/Noryy17/0108_MakMur/commit/9fa0e76), [`830e29a`](https://github.com/Noryy17/0108_MakMur/commit/830e29a), [`81bd627`](https://github.com/Noryy17/0108_MakMur/commit/81bd627)): Tema merah muda dan oranye, Host Grotesk, Plus Jakarta Sans, dan ikon aplikasi baru.
+- **Komponen bersama** ([`25559d2`](https://github.com/Noryy17/0108_MakMur/commit/25559d2), [`4a529d2`](https://github.com/Noryy17/0108_MakMur/commit/4a529d2), [`252a334`](https://github.com/Noryy17/0108_MakMur/commit/252a334), [`1bc1ed8`](https://github.com/Noryy17/0108_MakMur/commit/1bc1ed8), [`75f5853`](https://github.com/Noryy17/0108_MakMur/commit/75f5853), [`77534da`](https://github.com/Noryy17/0108_MakMur/commit/77534da), [`1b84f9d`](https://github.com/Noryy17/0108_MakMur/commit/1b84f9d)): Tombol, kolom isian, baris menu, foto piring, dan lembar konfirmasi.
+- **Layar baru** ([`0fb5e3e`](https://github.com/Noryy17/0108_MakMur/commit/0fb5e3e), [`c5a9ec0`](https://github.com/Noryy17/0108_MakMur/commit/c5a9ec0), [`91e2499`](https://github.com/Noryy17/0108_MakMur/commit/91e2499), [`a387773`](https://github.com/Noryy17/0108_MakMur/commit/a387773), [`d703e8f`](https://github.com/Noryy17/0108_MakMur/commit/d703e8f), [`585d9e5`](https://github.com/Noryy17/0108_MakMur/commit/585d9e5), [`d50dc8b`](https://github.com/Noryy17/0108_MakMur/commit/d50dc8b), [`16f87f6`](https://github.com/Noryy17/0108_MakMur/commit/16f87f6)): Home, Kategori, Detail, Profil, dan menu bawah dengan desain baru.
+- **Pengajuan** ([`3d4b33f`](https://github.com/Noryy17/0108_MakMur/commit/3d4b33f), [`5953da7`](https://github.com/Noryy17/0108_MakMur/commit/5953da7), [`9aa9a43`](https://github.com/Noryy17/0108_MakMur/commit/9aa9a43), [`c243a96`](https://github.com/Noryy17/0108_MakMur/commit/c243a96), [`5595ac8`](https://github.com/Noryy17/0108_MakMur/commit/5595ac8), [`efb45b7`](https://github.com/Noryy17/0108_MakMur/commit/efb45b7), [`fc5ce63`](https://github.com/Noryy17/0108_MakMur/commit/fc5ce63), [`115af6a`](https://github.com/Noryy17/0108_MakMur/commit/115af6a)): User mengirim usulan, saran, atau kritik, lalu Admin meninjaunya.
+- **Foto** ([`b09b352`](https://github.com/Noryy17/0108_MakMur/commit/b09b352), [`673c150`](https://github.com/Noryy17/0108_MakMur/commit/673c150), [`4094556`](https://github.com/Noryy17/0108_MakMur/commit/4094556), [`90696f0`](https://github.com/Noryy17/0108_MakMur/commit/90696f0), [`dcc8abd`](https://github.com/Noryy17/0108_MakMur/commit/dcc8abd), [`7943f3b`](https://github.com/Noryy17/0108_MakMur/commit/7943f3b)): Admin memilih foto dari galeri. Foto dikecilkan dulu sebelum dikirim ke server.
+- **Hapus tempat makan** ([`703ddd6`](https://github.com/Noryy17/0108_MakMur/commit/703ddd6), [`c05c2f6`](https://github.com/Noryy17/0108_MakMur/commit/c05c2f6)): Menu dan favoritnya ikut terhapus dalam satu transaksi, dan dampaknya ditulis sebelum dihapus.
+- **Kecepatan dan Android 8** ([`174c7d8`](https://github.com/Noryy17/0108_MakMur/commit/174c7d8), [`f97a416`](https://github.com/Noryy17/0108_MakMur/commit/f97a416)): Pindah layar dan filter lebih cepat, dan keyboard tidak lagi terbuka sendiri di Android 8.
+- **Pengujian** ([`1ddb720`](https://github.com/Noryy17/0108_MakMur/commit/1ddb720), [`ae8b34f`](https://github.com/Noryy17/0108_MakMur/commit/ae8b34f), [`1345145`](https://github.com/Noryy17/0108_MakMur/commit/1345145), [`a516d7d`](https://github.com/Noryy17/0108_MakMur/commit/a516d7d), [`0791c09`](https://github.com/Noryy17/0108_MakMur/commit/0791c09), [`19950ce`](https://github.com/Noryy17/0108_MakMur/commit/19950ce)): Unit test Android, tes API, dan koleksi Postman Admin.
+- **Penyesuaian dengan SRS** ([`05f66d1`](https://github.com/Noryy17/0108_MakMur/commit/05f66d1), [`cf7e54f`](https://github.com/Noryy17/0108_MakMur/commit/cf7e54f), [`4b92cdd`](https://github.com/Noryy17/0108_MakMur/commit/4b92cdd), [`bea1239`](https://github.com/Noryy17/0108_MakMur/commit/bea1239), [`0346292`](https://github.com/Noryy17/0108_MakMur/commit/0346292)): Kolom jam buka dihapus karena tidak ada di SRS.
+- **Panduan dan README** ([`fcb853c`](https://github.com/Noryy17/0108_MakMur/commit/fcb853c), [`f2d8f5f`](https://github.com/Noryy17/0108_MakMur/commit/f2d8f5f), [`2a055b2`](https://github.com/Noryy17/0108_MakMur/commit/2a055b2), [`fe55380`](https://github.com/Noryy17/0108_MakMur/commit/fe55380)): Panduan User, Panduan Admin, dan bukti pengujian.
+- **Repo dipisah** ([`e8323d6`](https://github.com/Noryy17/0108_MakMur/commit/e8323d6), [`f640207`](https://github.com/Noryy17/0108_MakMur/commit/f640207)): Backend dipindah ke repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur).
+
+### Minggu 8, Pertemuan 16 (31 Desember 2026)
+
+- **Presentasi**: Penjelasan, demo, dan wawancara.
 
 ## Ketentuan proyek
 
