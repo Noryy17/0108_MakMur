@@ -120,7 +120,9 @@ fun AdminPlacesScreen(onBack: () -> Unit, onMenus: (Long) -> Unit, vm: AdminPlac
 
     vm.deleting?.let { place ->
         DeleteDialog(
-            place.name, "Tempat makan yang masih punya menu tidak bisa dihapus. Tanda favorit pengguna untuk warung ini ikut hilang.",
+            place.name,
+            (if (place.menuCount == 0) "Tanda favorit" else "${place.menuCount} menu dan tanda favorit") +
+                " pengguna untuk warung ini ikut terhapus. Data yang dihapus tidak bisa dikembalikan.",
             onDismiss = { vm.askDelete(null) }, onConfirm = vm::delete
         )
     }
