@@ -1,15 +1,11 @@
 package com.makmur.app.ui.screen.admin
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +16,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.makmur.app.data.admin.AdminRepository
 import com.makmur.app.data.catalog.FoodPlace
+import com.makmur.app.ui.component.PillField
+import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.TextLink
+import com.makmur.app.ui.theme.InkSoft
 
 class AdminPlacesViewModel : AdminViewModel<List<FoodPlace>>() {
     private val repository = AdminRepository()
@@ -65,27 +65,18 @@ fun AdminPlacesScreen(onBack: () -> Unit, onMenus: (Long) -> Unit, vm: AdminPlac
     LaunchedEffect(vm) { vm.load() }
     val form = vm.form
 
-    AdminPage("Tempat makan", onBack, vm.notice, if (form == null) vm.error else null) {
-        item {
-            Button(onClick = { vm.openForm() }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                Text("Tambah tempat makan")
-            }
-        }
+    AdminPage("Tempat makan", onBack, notice = vm.notice, error = if (form == null) vm.error else null) {
+        item { PrimaryButton("Tambah tempat makan", { vm.openForm() }, Modifier.padding(bottom = 6.dp), enabled = !vm.busy) }
         adminContent(vm.data, vm::load) { places ->
-            if (places.isEmpty()) item { Text("Belum ada tempat makan.") }
+            if (places.isEmpty()) item { Text("Belum ada tempat makan.", color = InkSoft, modifier = Modifier.padding(top = 14.dp)) }
             items(places, key = { it.id }) { place ->
-                OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                        Text(place.name, style = MaterialTheme.typography.titleMedium)
-                        Text(place.address, style = MaterialTheme.typography.bodyMedium)
-                        Row {
-                            TextButton(onClick = { onMenus(place.id) }) { Text("Kelola menu") }
-                            TextButton(onClick = { vm.openForm(place) }, enabled = !vm.busy) { Text("Ubah") }
-                            TextButton(onClick = { vm.askDelete(place) }, enabled = !vm.busy) {
-                                Text("Hapus", color = MaterialTheme.colorScheme.error)
-                            }
-                        }
+                Column(Modifier.padding(top = 16.dp)) {
+                    Text(place.name, style = MaterialTheme.typography.titleMedium)
+                    Text(place.address, style = MaterialTheme.typography.bodySmall, color = InkSoft)
+                    AdminLinks(vm.busy, onEdit = { vm.openForm(place) }, onDelete = { vm.askDelete(place) }) {
+                        TextLink("Kelola menu", { onMenus(place.id) })
                     }
+                    HorizontalDivider(Modifier.padding(top = 10.dp))
                 }
             }
         }
@@ -94,18 +85,18 @@ fun AdminPlacesScreen(onBack: () -> Unit, onMenus: (Long) -> Unit, vm: AdminPlac
     if (form != null) {
         FormDialog(
             title = if (form.id == null) "Tambah tempat makan" else "Ubah tempat makan",
-            busy = vm.busy, error = vm.error, onDismiss = vm::closeForm, onSave = vm::save
+            busy = vm.busy, error = vm.error.takeIf { vm.fieldErrors.isEmpty() }, onDismiss = vm::closeForm, onSave = vm::save
         ) {
-            AdminTextField("Nama", form.name, { vm.edit(form.copy(name = it)) }, vm.fieldErrors["name"], !vm.busy)
-            AdminTextField(
+            PillField("Nama", form.name, { vm.edit(form.copy(name = it)) }, error = vm.fieldErrors["name"], enabled = !vm.busy)
+            PillField(
                 "Alamat lengkap", form.address, { vm.edit(form.copy(address = it)) },
-                vm.fieldErrors["address"], !vm.busy, singleLine = false
+                error = vm.fieldErrors["address"], enabled = !vm.busy, singleLine = false
             )
         }
     }
     vm.deleting?.let { place ->
         DeleteDialog(
-            place.name, "Tempat makan yang masih punya menu tidak bisa dihapus.",
+            place.name, "Tempat makan yang masih punya menu tidak bisa dihapus. Tanda favorit pengguna untuk warung ini ikut hilang.",
             onDismiss = { vm.askDelete(null) }, onConfirm = vm::delete
         )
     }
