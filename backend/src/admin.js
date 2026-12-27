@@ -3,6 +3,7 @@ const db = require('./db')
 const transaction = require('./transaction')
 const { requireUser, requireAdmin } = require('./session')
 const { parseId, validatePlace, validateCategory, validateMenu } = require('./catalog-validation')
+const { savePhoto, removeUnusedPhoto } = require('./photos')
 
 const admin = express.Router()
 
@@ -42,27 +43,32 @@ async function rejectDuplicatePlace(connection, name, address, exceptId) {
 }
 
 admin.post('/places', async (req, res) => {
-  const { name, address, errors } = validatePlace(req.body)
+  const { name, address, openingHours, photoUrl, errors } = validatePlace(req.body)
   if (Object.keys(errors).length) return invalid(res, errors)
   await rejectDuplicatePlace(db, name, address, 0)
-  const [result] = await db.execute('INSERT INTO place (name, address) VALUES (?, ?)', [name, address])
+  const [result] = await db.execute(
+    'INSERT INTO place (name, address, opening_hours, photo_url) VALUES (?, ?, ?, ?)', [name, address, openingHours, photoUrl]
+  )
   res.status(201).json({ message: 'Tempat makan ditambahkan.', place: { place_id: result.insertId, name, address } })
 })
 
 admin.put('/places/:id', async (req, res) => {
-  const { name, address, errors } = validatePlace(req.body)
+  const { name, address, openingHours, photoUrl, errors } = validatePlace(req.body)
   if (Object.keys(errors).length) return invalid(res, errors)
   await rejectDuplicatePlace(db, name, address, req.id)
-  const [result] = await db.execute(
-    'UPDATE place SET name = ?, address = ? WHERE place_id = ?', [name, address, req.id]
+  const [places] = await db.execute('SELECT photo_url FROM place WHERE place_id = ?', [req.id])
+  if (places.length === 0) throw new Rejected(404, 'Tempat makan tidak ditemukan.')
+  await db.execute(
+    'UPDATE place SET name = ?, address = ?, opening_hours = ?, photo_url = ? WHERE place_id = ?',
+    [name, address, openingHours, photoUrl, req.id]
   )
-  if (result.affectedRows === 0) throw new Rejected(404, 'Tempat makan tidak ditemukan.')
+  await removeUnusedPhoto(places[0].photo_url)
   res.json({ message: 'Perubahan disimpan.', place: { place_id: req.id, name, address } })
 })
 
 admin.delete('/places/:id', async (req, res) => {
-  await transaction(async connection => {
-    const [places] = await connection.execute('SELECT place_id FROM place WHERE place_id = ? FOR UPDATE', [req.id])
+  const oldPhoto = await transaction(async connection => {
+    const [places] = await connection.execute('SELECT photo_url FROM place WHERE place_id = ? FOR UPDATE', [req.id])
     if (places.length === 0) throw new Rejected(404, 'Tempat makan tidak ditemukan.')
     // Menu tidak ikut terhapus diam-diam. Admin harus menghapusnya lebih dulu.
     const [[{ total }]] = await connection.execute('SELECT COUNT(*) AS total FROM menu WHERE place_id = ?', [req.id])
@@ -70,7 +76,9 @@ admin.delete('/places/:id', async (req, res) => {
       throw new Rejected(409, 'Tempat makan ini masih punya ' + total + ' menu. Hapus menunya dulu.')
     }
     await connection.execute('DELETE FROM place WHERE place_id = ?', [req.id])
+    return places[0].photo_url
   })
+  await removeUnusedPhoto(oldPhoto)
   res.json({ message: 'Tempat makan dihapus.' })
 })
 
@@ -115,6 +123,15 @@ admin.delete('/categories/:id', async (req, res) => {
   res.json({ message: 'Kategori dihapus.' })
 })
 
+// ---------- Foto ----------
+
+// Isi fotonya dikirim langsung sebagai body. Kalau berhasil, photo_url dipakai saat menyimpan menu atau tempat makan.
+admin.post('/photos', express.raw({ type: ['image/jpeg', 'image/png'], limit: '5mb' }), async (req, res) => {
+  const photoUrl = await savePhoto(req.body)
+  if (!photoUrl) return invalid(res, { photo_url: 'Pilih foto JPG atau PNG.' })
+  res.status(201).json({ message: 'Foto tersimpan.', photo_url: photoUrl })
+})
+
 // ---------- Menu ----------
 
 async function saveMenuCategories(connection, menuId, categoryIds) {
@@ -149,20 +166,25 @@ admin.post('/places/:id/menus', async (req, res) => {
 admin.put('/menus/:id', async (req, res) => {
   const { name, price, verifiedAt, categoryIds, photoUrl, errors } = validateMenu(req.body)
   if (Object.keys(errors).length) return invalid(res, errors)
-  await transaction(async connection => {
-    const [result] = await connection.execute(
+  const oldPhoto = await transaction(async connection => {
+    const [menus] = await connection.execute('SELECT photo_url FROM menu WHERE menu_id = ? FOR UPDATE', [req.id])
+    if (menus.length === 0) throw new Rejected(404, 'Menu tidak ditemukan.')
+    await connection.execute(
       'UPDATE menu SET name = ?, price = ?, photo_url = ?, verified_at = ? WHERE menu_id = ?',
       [name, price, photoUrl, verifiedAt, req.id]
     )
-    if (result.affectedRows === 0) throw new Rejected(404, 'Menu tidak ditemukan.')
     await saveMenuCategories(connection, req.id, categoryIds)
+    return menus[0].photo_url
   })
+  await removeUnusedPhoto(oldPhoto)
   res.json({ message: 'Perubahan disimpan.' })
 })
 
 admin.delete('/menus/:id', async (req, res) => {
-  const [result] = await db.execute('DELETE FROM menu WHERE menu_id = ?', [req.id])
-  if (result.affectedRows === 0) throw new Rejected(404, 'Menu tidak ditemukan.')
+  const [menus] = await db.execute('SELECT photo_url FROM menu WHERE menu_id = ?', [req.id])
+  if (menus.length === 0) throw new Rejected(404, 'Menu tidak ditemukan.')
+  await db.execute('DELETE FROM menu WHERE menu_id = ?', [req.id])
+  await removeUnusedPhoto(menus[0].photo_url)
   res.json({ message: 'Menu dihapus.' })
 })
 
