@@ -118,6 +118,20 @@ test('Foto rumah makan dan jam buka tersimpan, dan boleh kosong', async () => {
   assert.ok(!has(), 'tempat makannya dihapus')
 })
 
+test('Menghapus tempat makan ikut membersihkan foto menunya, kecuali yang masih dipakai', async () => {
+  const [own, shared] = [(await upload(jpg)).body.photo_url, (await upload(png, { type: 'image/png' })).body.photo_url]
+  const place = { name: 'Warung Foto', address: 'Jalan Uji' }
+  const { place_id: id } = (await api('POST', '/admin/places', { token: admin, body: place })).body.place
+  for (const photo of [own, shared]) await api('POST', '/admin/places/' + id + '/menus', { token: admin, body: menu(photo) })
+  const other = (await api('POST', '/admin/places/1/menus', { token: admin, body: menu(shared) })).body.menu_id
+  const has = photo => files().includes(photo.split('/').pop())
+
+  assert.equal((await api('DELETE', '/admin/places/' + id, { token: admin })).status, 200)
+  assert.deepEqual([has(own), has(shared)], [false, true])
+  await api('DELETE', '/admin/menus/' + other, { token: admin })
+  assert.ok(!has(shared))
+})
+
 test('Kartu warung mendahulukan menu yang punya foto, lalu yang termurah', async () => {
   const cheap = { ...menu(null), name: 'Kerupuk', price: 1000 }
   const { menu_id: id } = (await api('POST', '/admin/places/1/menus', { token: admin, body: cheap })).body
