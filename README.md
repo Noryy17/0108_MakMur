@@ -204,20 +204,65 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 
 **3 Desember 2026**
 
-- **Proyek dan tema** ([`79ddfc4`](https://github.com/Noryy17/0108_MakMur/commit/79ddfc4), [`5cd7ad7`](https://github.com/Noryy17/0108_MakMur/commit/5cd7ad7), [`24a0f6e`](https://github.com/Noryy17/0108_MakMur/commit/24a0f6e)): Proyek Android dibuat, lalu warna MakMur dan tema Material 3 (`Color.kt`, `Theme.kt`).
-- **Layar pembuka** ([`186f790`](https://github.com/Noryy17/0108_MakMur/commit/186f790), [`fb536ff`](https://github.com/Noryy17/0108_MakMur/commit/fb536ff)): `WelcomeScreen` dengan pilihan masuk, daftar, dan Guest, lalu dijadikan layar pertama.
+- **Proyek Android dibuat** ([`79ddfc4`](https://github.com/Noryy17/0108_MakMur/commit/79ddfc4)): Proyek baru dibuat di Android Studio dengan nama paket `com.makmur.app`.
+  - Bahasanya Kotlin, dan semua tampilan memakai Jetpack Compose dengan Material 3.
+  - `minSdk` diisi 26, jadi aplikasi bisa dipasang mulai dari Android 8.0.
+  - Versi library dikumpulkan di `gradle/libs.versions.toml` supaya bisa diatur dari satu tempat.
+- **README pertama** ([`e41d589`](https://github.com/Noryy17/0108_MakMur/commit/e41d589)): Tujuan aplikasi dan fitur yang direncanakan ditulis dulu sebelum mulai membuat layar.
+  - Teknologinya juga ditentukan di sini: MVVM, Navigation Compose, Retrofit, Express, MySQL, JWT, dan bcrypt.
+- **Warna aplikasi** ([`5cd7ad7`](https://github.com/Noryy17/0108_MakMur/commit/5cd7ad7)): Semua warna MakMur diberi nama di `Color.kt`.
+  - Warna dibagi menurut kegunaannya: warna utama, latar, teks, garis tepi, dan pesan kesalahan.
+  - Waktu itu warna utamanya hijau. Di Minggu 7 diganti menjadi merah muda, oranye, dan kuning.
+- **Tema Material 3** ([`24a0f6e`](https://github.com/Noryy17/0108_MakMur/commit/24a0f6e)): Warna tadi dimasukkan ke `lightColorScheme` di `Theme.kt`.
+  - Layar mengambil warna dari tema, jadi mengganti warna tidak perlu membuka layar satu per satu.
+- **Layar pembuka** ([`186f790`](https://github.com/Noryy17/0108_MakMur/commit/186f790)): `WelcomeScreen` berisi nama aplikasi, slogan, dan tiga pilihan untuk pengguna.
+  - Masuk memakai tombol penuh, Daftar memakai tombol bergaris, dan Guest memakai tombol teks. Pilihan utama jadi paling terlihat.
+  - Layar ini hanya menerima `onLoginClick`, `onRegisterClick`, dan `onGuestClick`. Tujuan setiap tombol diatur dari luar layar.
+- **Layar pertama aplikasi** ([`fb536ff`](https://github.com/Noryy17/0108_MakMur/commit/fb536ff)): `MainActivity` menampilkan `WelcomeScreen` saat aplikasi dibuka.
+- **Hasil minggu ini**: Tampilan awal dan tema sudah jadi. Tombolnya belum berpindah layar, dan itu dikerjakan di Minggu 5.
 
 ### Minggu 5, Pertemuan 13 (10–16 Desember 2026)
 
 **14 Desember 2026**
 
-- **Navigasi dan formulir** ([`5540a8f`](https://github.com/Noryy17/0108_MakMur/commit/5540a8f), [`f83547d`](https://github.com/Noryy17/0108_MakMur/commit/f83547d), [`000ba1e`](https://github.com/Noryy17/0108_MakMur/commit/000ba1e)): Navigation Compose, formulir masuk dan daftar (`AuthFormScreen`), serta Home awal untuk Guest.
+- **Navigation Compose** ([`5540a8f`](https://github.com/Noryy17/0108_MakMur/commit/5540a8f)): Library navigasi ditambahkan sebagai dasar perpindahan antarlayar.
+- **Formulir masuk dan daftar** ([`f83547d`](https://github.com/Noryy17/0108_MakMur/commit/f83547d)): Satu `AuthFormScreen` dipakai untuk dua keperluan, dibedakan dengan `isRegister`.
+  - Kolom Nama hanya muncul saat mendaftar.
+  - Kata sandi disamarkan, dan jenis keyboard mengikuti isian email atau kata sandi.
+  - Layar bisa digulir dan memberi ruang untuk keyboard, supaya kolom isian tetap terlihat.
+  - Nama dan email tetap ada saat layar diputar. Kata sandi tidak ikut disimpan.
+- **Home awal untuk Guest** ([`000ba1e`](https://github.com/Noryy17/0108_MakMur/commit/000ba1e)): Layar sementara bertuliskan "Mode Tamu" dengan tombol kembali. Katalognya baru dibuat di Minggu 6.
+- **Gambar di README** ([`3838d3c`](https://github.com/Noryy17/0108_MakMur/commit/3838d3c)): Tampilan halaman masuk dan daftar ditambahkan ke README.
 
 **15 Desember 2026**
 
-- **Alur masuk** ([`f8f837a`](https://github.com/Noryy17/0108_MakMur/commit/f8f837a), [`af8b214`](https://github.com/Noryy17/0108_MakMur/commit/af8b214)): Tombol di layar pembuka tersambung ke formulir, lalu isian formulir divalidasi.
-- **Backend akun** ([`af7549b`](https://github.com/Noryy17/0108_MakMur/commit/af7549b)): Daftar, masuk, dan refresh token memakai Express, MySQL, dan JWT.
-- **Aplikasi tersambung ke API** ([`3df15e4`](https://github.com/Noryy17/0108_MakMur/commit/3df15e4), [`cf4aa0d`](https://github.com/Noryy17/0108_MakMur/commit/cf4aa0d), [`9fd3631`](https://github.com/Noryy17/0108_MakMur/commit/9fd3631), [`6f2e6dd`](https://github.com/Noryy17/0108_MakMur/commit/6f2e6dd)): Retrofit, `AuthViewModel`, serta daftar, masuk, dan keluar lewat API.
+- **Alur antarlayar** ([`f8f837a`](https://github.com/Noryy17/0108_MakMur/commit/f8f837a)): `MakMurNavHost` dibuat dengan empat rute: `welcome`, `login`, `register`, dan `guest_home`.
+  - Tombol di layar pembuka mulai berpindah layar, dan `MainActivity` cukup memanggil `MakMurNavHost`.
+- **Pemeriksaan isian** ([`af8b214`](https://github.com/Noryy17/0108_MakMur/commit/af8b214)): Isian diperiksa di aplikasi dulu sebelum dikirim ke server.
+  - Nama hanya boleh huruf, dengan spasi, tanda hubung, atau apostrof di antara bagian nama.
+  - Email harus sesuai format, dan kata sandi wajib diisi.
+  - Pesan kesalahan muncul tepat di bawah kolomnya setelah tombol ditekan.
+- **Backend akun** ([`af7549b`](https://github.com/Noryy17/0108_MakMur/commit/af7549b)): Server Express dibuat untuk daftar, masuk, melihat profil, memperbarui sesi, dan keluar.
+  - Tabel `user` di MySQL menyimpan nama, email, role, dan hash kata sandi. Satu email hanya untuk satu akun.
+  - Kata sandi di-hash dengan bcrypt, jadi kata sandi aslinya tidak pernah disimpan.
+  - Access token berlaku 15 menit dan refresh token 7 hari. Refresh token lama hanya bisa ditukar satu kali.
+  - Akun baru selalu menjadi User. Pendaftaran yang mengirim role sendiri akan ditolak.
+  - Koleksi Postman dengan 17 permintaan dibuat untuk memeriksa semua alur itu.
+- **Library jaringan** ([`3df15e4`](https://github.com/Noryy17/0108_MakMur/commit/3df15e4)): Retrofit dan Gson ditambahkan untuk memanggil API, ditambah ViewModel untuk Compose.
+- **Izin jaringan** ([`cf4aa0d`](https://github.com/Noryy17/0108_MakMur/commit/cf4aa0d), [`1563696`](https://github.com/Noryy17/0108_MakMur/commit/1563696)): Aplikasi diberi izin internet.
+  - HTTP biasa hanya dibuka untuk `10.0.2.2`, yaitu alamat laptop dari emulator, dan hanya di versi debug.
+- **Data akun dengan MVVM** ([`9fd3631`](https://github.com/Noryy17/0108_MakMur/commit/9fd3631)): Kode dibagi menjadi tiga bagian supaya layar tidak memanggil server secara langsung.
+  - `AuthApi` berisi daftar endpoint.
+  - `AuthRepository` memanggil server dan mengubah kesalahan menjadi pesan yang mudah dipahami.
+  - `AuthViewModel` menyimpan keadaan layar, seperti sedang memproses, pesan, dan data pengguna.
+- **Formulir tersambung ke server** ([`fe7d400`](https://github.com/Noryy17/0108_MakMur/commit/fe7d400)): Isian yang lolos pemeriksaan dikirim ke API.
+  - Selama menunggu, kolom dan tombol dikunci, dan tulisan tombolnya menjadi "Memproses…", supaya data tidak terkirim dua kali.
+  - Pesan dari server, misalnya email sudah terdaftar, tampil di bawah kolom yang bermasalah.
+- **Perpindahan setelah login** ([`6f2e6dd`](https://github.com/Noryy17/0108_MakMur/commit/6f2e6dd)): Setelah berhasil daftar, pengguna dibawa ke halaman masuk dengan email yang sudah terisi.
+  - Setelah berhasil masuk, pengguna dibawa ke Home akun, dan tombol kembali tidak membuka halaman masuk lagi.
+  - Setelah keluar, pengguna kembali ke layar pembuka.
+- **Bukti percobaan** ([`67a2c27`](https://github.com/Noryy17/0108_MakMur/commit/67a2c27), [`d8ae1fe`](https://github.com/Noryy17/0108_MakMur/commit/d8ae1fe)): Tangkapan layar tes validasi, login di emulator, dan Mode Tamu ditambahkan ke README.
+- **Hasil minggu ini**: Daftar, masuk, dan keluar sudah berjalan dari aplikasi sampai database. Sesi login belum bertahan saat aplikasi ditutup, dan itu diselesaikan di Minggu 7.
 
 ### Minggu 6, Pertemuan 14 (17–23 Desember 2026)
 
