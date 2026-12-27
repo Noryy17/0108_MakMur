@@ -21,6 +21,7 @@
   <a href="#fitur">Fitur</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
   <a href="#progres">Progres</a> ·
+  <a href="#ketentuan-proyek">Ketentuan</a> ·
   <a href="#pengujian">Pengujian</a> ·
   <a href="#menjalankan-proyek">Menjalankan</a> ·
   <a href="docs/panduan/Panduan-User.pdf">Panduan User</a> ·
@@ -59,15 +60,15 @@ Akun dan pengajuan di gambar adalah contoh. Gambar piring kosong berarti menu it
 
 ## Fitur
 
-| Fitur | Guest | User | Admin |
-|---|:---:|:---:|:---:|
-| Lihat warung, menu, harga, dan tanggal verifikasi | Ya | Ya | Ya |
-| Cari nama warung atau menu | Ya | Ya | Ya |
-| Filter harga, rasa, dan penyajian | Ya | Ya | Ya |
-| Simpan warung favorit | – | Ya | Ya |
-| Usulkan warung, kirim saran atau kritik | – | Ya | Ya |
-| Kelola tempat makan, menu, foto, dan kategori | – | – | Ya |
-| Tinjau pengajuan pengguna | – | – | Ya |
+| Fitur | Guest | User | Admin | Status |
+|---|:---:|:---:|:---:|:---:|
+| Lihat warung, menu, harga, dan tanggal verifikasi | Ya | Ya | Ya | Selesai |
+| Cari nama warung atau menu | Ya | Ya | Ya | Selesai |
+| Filter harga, rasa, dan penyajian | Ya | Ya | Ya | Selesai |
+| Simpan warung favorit | – | Ya | Ya | Selesai |
+| Usulkan warung, kirim saran atau kritik | – | Ya | Ya | Selesai |
+| Kelola tempat makan, menu, foto, dan kategori | – | – | Ya | Selesai |
+| Tinjau pengajuan pengguna | – | – | Ya | Selesai |
 
 ## Cara kerja
 
@@ -178,16 +179,43 @@ Kode server ada di repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_Ma
 
 ## Progres
 
-| Tanggal | Yang dikerjakan |
-|---|---|
-| 3 Desember 2026 | Proyek dibuat, warna dan tema MakMur, layar pembuka |
-| 14 Desember 2026 | Navigasi antarlayar, formulir masuk dan daftar, Home awal untuk Guest |
-| 15 Desember 2026 | Validasi formulir, lalu daftar, masuk, dan keluar tersambung ke API |
-| 21 Desember 2026 | Katalog tempat makan dan menu tampil dari API |
-| 24 Desember 2026 | Pencarian, filter, layar Admin, dan sesi login yang bertahan |
-| 27 Desember 2026 | Favorit, pengajuan, foto, desain ulang tampilan, pengujian, dan panduan |
+Disusun dari kode di [riwayat commit](https://github.com/Noryy17/0108_MakMur/commits/master). Pertemuan 9 sampai 11 masih tahap rancangan, jadi belum ada kode.
 
-Tanggalnya sesuai [riwayat commit](https://github.com/Noryy17/0108_MakMur/commits/master).
+| Pertemuan | Dikerjakan | Yang dibuat |
+|---|---|---|
+| 9 (12 Nov) | 14 Nov | Draf awal SRS |
+| 10 (19 Nov) | 23–24 Nov | SRS versi 0.2 dan 0.3, ruang lingkup menjadi enam fitur utama |
+| 11 (26 Nov) | – | Belum ada kode |
+| 12 (3 Des) | 3 Des | Proyek Android, warna dan tema (`Color.kt`, `Theme.kt`), layar pembuka (`WelcomeScreen.kt`) |
+| 13 (10 Des) | 14 Des | Navigation Compose, formulir masuk dan daftar (`AuthFormScreen.kt`), Home awal untuk Guest |
+| | 15 Des | Validasi formulir, rute antarlayar (`MakMurNavHost.kt`), daftar dan masuk lewat API (`AuthApi.kt`, `AuthRepository.kt`, `AuthViewModel.kt`) |
+| 14 (17 Des) | 21 Des | Koneksi API bersama (`ApiClient.kt`), katalog tempat makan dan menu (`CatalogRepository.kt`, `CatalogViewModel.kt`) |
+| 15 (24 Des) | 24 Des | Pencarian dan filter (`CatalogSearchViewModel.kt`), layar Admin (`AdminViewModel.kt`), sesi login yang bertahan (`SessionStore.kt`, `TokenRefresher.kt`) |
+| | 27 Des | Favorit (`FavoritesViewModel.kt`), pengajuan (`SubmissionViewModel.kt`), foto (`MenuPhoto.kt`), menu bawah (`MakMurBottomBar.kt`), desain ulang, pengujian, dan panduan |
+| 16 (31 Des) | | Presentasi |
+
+## Ketentuan proyek
+
+| No | Ketentuan | Di MakMur |
+|:---:|---|---|
+| 1 | Login, register, access token, dan refresh token | `AuthFormScreen.kt`, `AuthViewModel.kt`, dan `TokenRefresher.kt`. Token memakai JWT |
+| 2 | Hak akses berdasarkan role | Guest, User, dan Admin. Role diperiksa lagi di server |
+| 3 | Navigation Compose | Semua rute ada di `MakMurNavHost.kt` |
+| 4 | MVVM | Layar, ViewModel, dan Repository terpisah |
+| 5 | Minimal 4 entitas yang saling terhubung | 6 entitas: user, tempat makan, menu, kategori, favorit, dan pengajuan |
+| 6 | Create, Read, Update, Delete, Search | Lihat tabel di bawah |
+| 7 | REST API dan JSON | Retrofit dan Gson ke API buatan sendiri |
+| 8 | Database MySQL, tanpa Room | 7 tabel di MySQL. Room tidak dipakai |
+| 9 | Simpan dan baca file lokal | Sesi login disimpan di file pribadi aplikasi, lalu dibaca lagi saat aplikasi dibuka (`SessionStore.kt`). Foto galeri dibaca dan diubah menjadi JPG (`MenuPhoto.kt`) |
+| 10 | Tampilan hanya Jetpack Compose | Semua layar memakai Compose, tanpa layout XML |
+
+| Operasi | Yang bisa dilakukan |
+|---|---|
+| Create | Menambah tempat makan, menu, kategori, favorit, dan pengajuan |
+| Read | Melihat daftar dan detail tempat makan, menu, kategori, favorit, dan pengajuan |
+| Update | Mengubah tempat makan, menu, kategori, dan status pengajuan |
+| Delete | Menghapus tempat makan, menu, kategori, dan favorit |
+| Search | Mencari nama tempat makan atau menu, lalu menyaring harga, rasa, dan penyajian |
 
 ## Pengujian
 
