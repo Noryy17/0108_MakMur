@@ -1,6 +1,7 @@
 package com.makmur.app
 
 import com.makmur.app.ui.format.formatDate
+import com.makmur.app.ui.format.formatDay
 import com.makmur.app.ui.format.formatRupiah
 import com.makmur.app.ui.screen.admin.CategoryForm
 import com.makmur.app.ui.screen.admin.MenuForm
@@ -44,5 +45,7 @@ class AdminFormsTest {
     fun priceAndDateUseIndonesianFormat() {
         assertEquals("Rp25.000", formatRupiah(25000))
         assertEquals("15 Desember 2026", formatDate("2026-12-15"))
+        assertEquals("15 Des", formatDay("2026-12-15", today))
+        assertEquals("15 Des 2025", formatDay("2025-12-15", today))
     }
 }
