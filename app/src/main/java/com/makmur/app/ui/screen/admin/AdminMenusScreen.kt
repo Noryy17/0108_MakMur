@@ -1,5 +1,7 @@
 package com.makmur.app.ui.screen.admin
 
+import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,6 +52,7 @@ import com.makmur.app.ui.component.SecondaryButton
 import com.makmur.app.ui.component.blockColor
 import com.makmur.app.ui.format.formatDate
 import com.makmur.app.ui.screen.catalog.CatalogState
+import com.makmur.app.ui.theme.BlockYellow
 import com.makmur.app.ui.theme.InkSoft
 import com.makmur.app.ui.theme.PinkDeep
 import java.time.Instant
@@ -92,9 +95,16 @@ class AdminMenusViewModel(handle: SavedStateHandle) : AdminViewModel<AdminMenus>
         form = null
     }
 
+    fun pickPhoto(context: Context, uri: Uri) =
+        openPhoto(context, uri) { form = form?.copy(pickedPhoto = it, photoUrl = "") }
+
     fun save() {
         val current = form ?: return
+        if (readingPhoto) return
         submit(current.errors(), onDone = { form = null }) {
+            val photoUrl = current.pickedPhoto?.let { repository.uploadPhoto(it.jpeg) } ?: current.photoUrl.trim()
+            // Kalau menunya gagal disimpan, foto yang sudah terkirim tidak perlu dikirim ulang.
+            form = current.copy(photoUrl = photoUrl, pickedPhoto = null)
             repository.saveMenu(
                 current.id, placeId,
                 MenuInput(
@@ -102,7 +112,7 @@ class AdminMenusViewModel(handle: SavedStateHandle) : AdminViewModel<AdminMenus>
                     price = current.price.trim().toLong(),
                     verifiedAt = current.verifiedAt.toString(),
                     categoryIds = current.categoryIds.toList(),
-                    photoUrl = current.photoUrl.trim().ifEmpty { null }
+                    photoUrl = photoUrl.ifEmpty { null }
                 )
             )
         }
@@ -206,13 +216,12 @@ private fun MenuFormPage(form: MenuForm, categories: List<AdminCategory>, vm: Ad
                     }
                 }
                 vm.fieldErrors["category_ids"]?.let { ErrorText(it) }
-                PillField(
-                    "Tautan foto (opsional)", form.photoUrl, { vm.edit(form.copy(photoUrl = it)) },
-                    error = vm.fieldErrors["photo_url"], enabled = !vm.busy, hint = "Diawali https://. Foto dari atas paling pas untuk piring.",
-                    keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri)
-                )
+                PhotoFields(
+                    form.photoUrl, form.pickedPhoto, vm, hint = "Diawali https://. Foto dari atas paling pas untuk piring.",
+                    onPick = vm::pickPhoto, onChange = { vm.edit(form.copy(photoUrl = it, pickedPhoto = null)) }
+                ) { PlateTile(it, BlockYellow, Modifier.size(96.dp)) }
                 vm.error?.let { ErrorText(it) }
-                PrimaryButton(if (vm.busy) "Menyimpan…" else "Simpan", vm::save, enabled = !vm.busy)
+                PrimaryButton(if (vm.busy) "Menyimpan…" else "Simpan", vm::save, enabled = !vm.busy && !vm.readingPhoto)
             }
         }
     }
