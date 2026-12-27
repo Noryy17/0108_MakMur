@@ -45,17 +45,17 @@ class CatalogSearchViewModel : ViewModel() {
     // null berarti "Semua", jadi filter pada kelompok itu mati.
     fun selectTaste(id: Long?) {
         filters = filters.copy(tasteId = id)
-        load()
+        applyFilter()
     }
 
     fun selectServing(id: Long?) {
         filters = filters.copy(servingId = id)
-        load()
+        applyFilter()
     }
 
     fun selectPrice(limit: Int?) {
         filters = filters.copy(maxPrice = limit)
-        load()
+        applyFilter()
     }
 
     // Dibuka dari pilihan budget di Home: filter lama dibersihkan, lalu harga langsung aktif.
@@ -70,6 +70,17 @@ class CatalogSearchViewModel : ViewModel() {
     }
 
     fun retry() = load()
+
+    // Daftar tidak dikosongkan dulu supaya layar cukup digambar sekali (PERF-002).
+    // Tanda memuat baru muncul kalau server belum menjawab dalam 0,3 detik.
+    private fun applyFilter() {
+        load(keepResult = true)
+        val job = searchJob
+        viewModelScope.launch {
+            delay(300)
+            if (job === searchJob && job?.isActive == true) state = CatalogState.Loading
+        }
+    }
 
     private fun load(waitForTyping: Boolean = false, keepResult: Boolean = false) {
         // Pencarian lama dibatalkan supaya hasil yang datang terlambat tidak menimpa hasil baru.
