@@ -1,14 +1,25 @@
 package com.makmur.app.ui.screen.admin
 
+import com.makmur.app.data.admin.PickedPhoto
 import java.time.LocalDate
 
 // Isi formulir Admin beserta pemeriksaannya. id null berarti data baru.
 // Aturannya sama dengan backend/src/catalog-validation.js. Server tetap memeriksa ulang.
 
-data class PlaceForm(val id: Long? = null, val name: String = "", val address: String = "") {
+data class PlaceForm(
+    val id: Long? = null,
+    val name: String = "",
+    val address: String = "",
+    val openingHours: String = "",
+    val photoUrl: String = "",
+    // Foto dari galeri. Baru dikirim ke server saat Simpan ditekan.
+    val pickedPhoto: PickedPhoto? = null
+) {
     fun errors(): Map<String, String> = buildMap {
         checkText("name", "Nama tempat makan", name, 100)
         checkText("address", "Alamat", address, 200)
+        if (openingHours.isNotBlank()) checkText("opening_hours", "Jam buka", openingHours, 100)
+        checkPhoto(photoUrl)
     }
 }
 
@@ -22,7 +33,8 @@ data class MenuForm(
     val price: String = "",
     val verifiedAt: LocalDate = LocalDate.now(),
     val categoryIds: Set<Long> = emptySet(),
-    val photoUrl: String = ""
+    val photoUrl: String = "",
+    val pickedPhoto: PickedPhoto? = null
 ) {
     fun errors(today: LocalDate = LocalDate.now()): Map<String, String> = buildMap {
         checkText("name", "Nama menu", name, 100)
@@ -36,10 +48,18 @@ data class MenuForm(
         if (verifiedAt.isAfter(today)) {
             put("verified_at", "Tanggal verifikasi tidak boleh melewati hari ini.")
         }
-        val photo = photoUrl.trim()
-        if (photo.isNotEmpty() && (photo.length > 500 || !Regex("https://\\S+", RegexOption.IGNORE_CASE).matches(photo))) {
-            put("photo_url", "Tautan foto harus diawali https:// dan maksimal 500 karakter.")
-        }
+        checkPhoto(photoUrl)
+    }
+}
+
+// Hasil upload berupa path di server, bukan tautan yang diketik Admin.
+fun isUploaded(photoUrl: String) = photoUrl.startsWith("/uploads/")
+
+private fun MutableMap<String, String>.checkPhoto(photoUrl: String) {
+    val photo = photoUrl.trim()
+    if (photo.isEmpty() || isUploaded(photo)) return
+    if (photo.length > 500 || !Regex("https://\\S+", RegexOption.IGNORE_CASE).matches(photo)) {
+        put("photo_url", "Tautan foto harus diawali https:// dan maksimal 500 karakter.")
     }
 }
 
