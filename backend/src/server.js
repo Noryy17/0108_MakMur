@@ -1,5 +1,5 @@
 const express = require('express')
-const { port } = require('./config')
+const { port, uploads } = require('./config')
 const db = require('./db')
 const auth = require('./auth')
 const catalog = require('./catalog')
@@ -16,6 +16,12 @@ app.get('/api/health', async (req, res) => {
   res.json({ message: 'MakMur API aktif', database: 'terhubung' })
 })
 
+// Foto menu hasil upload. Namanya acak dan isinya tidak pernah berubah, jadi aman disimpan di cache.
+app.use('/uploads', express.static(uploads, {
+  index: false, maxAge: '30d', immutable: true,
+  setHeaders: res => res.set('X-Content-Type-Options', 'nosniff')
+}))
+
 app.use('/api/auth', auth)
 app.use('/api/places', catalog)
 app.use('/api/admin', admin)
@@ -24,7 +30,7 @@ app.use('/api/submissions', submissions)
 app.use((req, res) => res.status(404).json({ message: 'Endpoint tidak ditemukan.' }))
 app.use((error, req, res, next) => {
   if (error.status === 400 || error.status === 413) {
-    return res.status(error.status).json({ message: 'Periksa format dan ukuran JSON.' })
+    return res.status(error.status).json({ message: 'Format atau ukuran kiriman tidak sesuai.' })
   }
   console.error('Kesalahan server:', error.code || error.name)
   res.status(500).json({ message: 'Server gagal memproses permintaan. Coba lagi.' })
