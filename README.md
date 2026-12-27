@@ -20,8 +20,8 @@
   <a href="#tampilan">Tampilan</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
-  <a href="#menjalankan-proyek">Menjalankan</a> ·
   <a href="#pengujian">Pengujian</a> ·
+  <a href="#menjalankan-proyek">Menjalankan</a> ·
   <a href="docs/panduan/Panduan-User.pdf">Panduan User</a> ·
   <a href="docs/panduan/Panduan-Admin.pdf">Panduan Admin</a>
 </p>
@@ -36,16 +36,16 @@ MakMur mengumpulkan warung, menu, dan harganya di satu tempat. Setiap harga puny
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-home.png" width="200" alt="Home berisi daftar warung, foto menu, dan harga"><br><b>Home</b><br>Warung dan menunya</td>
-    <td align="center"><img src="docs/screenshots/02-kategori.png" width="200" alt="Kategori dengan filter maksimal 15 ribu dan penyajian goreng"><br><b>Kategori</b><br>Filter harga dan rasa</td>
-    <td align="center"><img src="docs/screenshots/03-detail.png" width="200" alt="Detail warung berisi foto bangunan, alamat, tanggal cek, dan daftar menu"><br><b>Detail</b><br>Alamat, harga, tanggal cek</td>
-    <td align="center"><img src="docs/screenshots/04-favorit.png" width="200" alt="Daftar warung favorit"><br><b>Favorit</b><br>Tersimpan di akun</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/01-home.png" width="200" alt="Home berisi daftar warung, foto menu, dan harga"><br><b>Home</b><br>Warung dan menunya</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/02-kategori.png" width="200" alt="Kategori dengan filter maksimal 15 ribu dan penyajian goreng"><br><b>Kategori</b><br>Filter harga dan rasa</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/03-detail.png" width="200" alt="Detail warung berisi foto bangunan, alamat, tanggal cek, dan daftar menu"><br><b>Detail</b><br>Alamat dan harga</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/04-favorit.png" width="200" alt="Daftar warung favorit"><br><b>Favorit</b><br>Tersimpan di akun</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/05-profil.png" width="200" alt="Profil berisi nama, email, dan menu akun"><br><b>Profil</b><br>Akun dan pengajuan</td>
-    <td align="center"><img src="docs/screenshots/06-usulan.png" width="200" alt="Formulir usulan warung yang sudah diisi"><br><b>Usulkan warung</b><br>Dikirim ke Admin</td>
-    <td align="center"><img src="docs/screenshots/07-admin-menu.png" width="200" alt="Admin mengelola menu sebuah warung"><br><b>Kelola menu</b><br>Khusus Admin</td>
-    <td align="center"><img src="docs/screenshots/08-admin-pengajuan.png" width="200" alt="Daftar pengajuan yang belum dan sudah dicek"><br><b>Pengajuan masuk</b><br>Khusus Admin</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/05-profil.png" width="200" alt="Profil berisi nama, email, dan menu akun"><br><b>Profil</b><br>Akun dan pengajuan</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/06-usulan.png" width="200" alt="Formulir usulan warung yang sudah diisi"><br><b>Usulkan warung</b><br>Dikirim ke Admin</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/07-admin-menu.png" width="200" alt="Admin mengelola menu sebuah warung"><br><b>Kelola menu</b><br>Khusus Admin</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/08-admin-pengajuan.png" width="200" alt="Daftar pengajuan yang belum dan sudah dicek"><br><b>Pengajuan masuk</b><br>Khusus Admin</td>
   </tr>
 </table>
 
@@ -66,6 +66,7 @@ Akun dan pengajuan di gambar adalah contoh. Gambar piring kosong berarti menu it
 ## Cara kerja
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFE3F0", "primaryBorderColor": "#D92B77", "primaryTextColor": "#261B22", "lineColor": "#D92B77", "clusterBkg": "#FFF7FB", "clusterBorder": "#F3A6C8", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart LR
   subgraph HP["Aplikasi Android"]
     UI["Layar<br>Jetpack Compose"] --> VM["ViewModel"] --> R["Repository<br>Retrofit"]
@@ -92,11 +93,13 @@ Aplikasi memakai pola MVVM. Layar hanya menampilkan keadaan dari ViewModel, seda
 - **Sesi login berumur pendek.** Access token berlaku 15 menit dan diperbarui otomatis. Refresh token berlaku 7 hari, dan di database hanya hash-nya yang disimpan.
 - **Foto diperiksa dari isinya.** Server mengenali JPG dan PNG dari awal isi file, bukan dari namanya. Aplikasi juga mengecilkan foto sebelum mengirim.
 - **Usulan tidak otomatis terbit.** Admin harus mengecek warungnya dulu, lalu menambahkannya sendiri.
+- **Hapus warung tidak pernah setengah jalan.** Menu dan favoritnya ikut terhapus dalam satu transaksi. Kalau ada yang gagal, semuanya batal terhapus.
 
 <details>
 <summary><b>Susunan database</b></summary>
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFE3F0", "primaryBorderColor": "#D92B77", "primaryTextColor": "#261B22", "lineColor": "#D92B77", "edgeLabelBackground": "#FFFFFF"}}}%%
 erDiagram
   user ||--o{ favorite : menyimpan
   user ||--o{ submission : mengirim
@@ -122,6 +125,7 @@ erDiagram
     int place_id FK
     string name
     int price
+    string photo_url
     date verified_at
   }
   category {
@@ -169,6 +173,73 @@ docs
 
 </details>
 
+## Pengujian
+
+Semua 59 kebutuhan fungsional di SRS sudah diuji dan lolos pada 27 Desember 2026.
+
+| Jenis | Jumlah | Yang diperiksa |
+|---|---|---|
+| Tes otomatis API | 34 tes | Pencarian, filter, favorit, pengajuan, hak Admin, hapus data, dan unggah foto |
+| Unit test Android | 11 tes | Validasi formulir Admin dan pengajuan, serta alamat server |
+| Koleksi Postman | 56 permintaan | Akun dan sesi (17), katalog sampai Admin (39) |
+
+### Bukti di Android 8.0
+
+Android 8.0 adalah versi paling lama yang didukung MakMur. Keempat gambar ini diambil dari satu emulator yang sama.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/09-android8-versi.png" width="200" alt="Halaman info sistem bertuliskan Android version 8.0.0"><br><b>Versi Android</b><br>Tertulis 8.0.0</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/10-android8-home.png" width="200" alt="Home MakMur di Android 8.0"><br><b>Home</b><br>Warung dan foto tampil</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/11-android8-detail.png" width="200" alt="Detail warung di Android 8.0"><br><b>Detail</b><br>Harga dan tanggal cek</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/12-android8-filter.png" width="200" alt="Hasil filter maksimal 15 ribu di Android 8.0"><br><b>Filter</b><br>Maksimal Rp15.000</td>
+  </tr>
+</table>
+
+Daftar akun, masuk, favorit, kirim saran, pemilih tanggal, dan menambah menu berfoto juga sudah dicoba di Android 8.0.
+
+### Bukti saat ada kendala
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/13-uji-guest.png" width="200" alt="Guest diminta masuk saat membuka Favorit"><br><b>Guest buka Favorit</b><br>Ditawari masuk</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/14-uji-hasil-kosong.png" width="200" alt="Pesan Belum ketemu saat filter tidak punya hasil"><br><b>Hasil kosong</b><br>Ada saran lanjutan</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/15-uji-server-mati.png" width="200" alt="Pesan tidak bisa terhubung ke server dan tombol Coba lagi"><br><b>Server mati</b><br>Bisa dicoba lagi</td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/16-uji-konfirmasi-hapus.png" width="200" alt="Pertanyaan sebelum menghapus warung beserta 3 menunya"><br><b>Hapus warung</b><br>Dampaknya ditulis dulu</td>
+  </tr>
+</table>
+
+Warung, harga, dan akun di gambar pengujian adalah data contoh.
+
+### Kecepatan
+
+| Yang diukur | Target SRS | Hasil |
+|---|---|---|
+| Pindah tab | 1 detik | 0,17–0,34 detik |
+| Filter | 1 detik | 0,08–0,10 detik |
+| Pencarian | 3 detik | 1,08–1,26 detik |
+| Membuka detail warung | 3 detik | 0,71–1,12 detik |
+| Masuk akun | 3 detik | 2,08–2,24 detik |
+
+Diukur di emulator Pixel 6a (Android 16) dengan server di laptop yang sama. Pada pengukuran sebelumnya, filter pertama setelah lembar filter dibuka pernah mencapai 1,1 detik.
+
+<details>
+<summary><b>Menjalankan tesnya sendiri</b></summary>
+
+Tes API dijalankan dari folder `backend`. Tesnya memakai database terpisah bernama `makmur_test`, jadi isi katalog tidak tersentuh.
+
+```powershell
+npm.cmd test
+```
+
+Unit test Android dijalankan dari folder utama.
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+</details>
+
 ## Menjalankan proyek
 
 Yang perlu dipasang: Android Studio, Node.js 20 atau lebih baru, dan XAMPP. Perintah di bawah memakai PowerShell.
@@ -194,6 +265,14 @@ npm.cmd start
 
 **3. Jalankan aplikasi.** Buka folder proyek di Android Studio, pilih emulator Android 8.0 atau lebih baru, lalu tekan Run. Emulator menghubungi laptop lewat alamat `10.0.2.2`, jadi tidak ada yang perlu diubah.
 
+Untuk HP fisik, aktifkan USB debugging, sambungkan HP ke laptop dengan kabel, lalu jalankan perintah ini sebelum menekan Run. Ulangi kalau kabelnya sempat dicabut.
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -d reverse tcp:3007 tcp:3007
+```
+
+Perintah itu meneruskan port 3007 di HP ke laptop, jadi server tetap tertutup dari jaringan Wi-Fi.
+
 **4. Buat Admin pertama.** Daftarkan akun lewat aplikasi, lalu jalankan perintah ini di folder `backend`. Setelah itu keluar dan masuk lagi di aplikasi.
 
 ```powershell
@@ -202,28 +281,10 @@ npm.cmd run admin:grant -- email@contoh.com
 
 Daftar endpoint, struktur `.env`, dan solusi kendala ada di [README backend](backend/README.md).
 
-## Pengujian
-
-| Jenis | Jumlah | Yang diperiksa |
-|---|---|---|
-| Tes otomatis API | 33 tes | Pencarian, filter, favorit, pengajuan, hak Admin, dan unggah foto |
-| Unit test Android | 10 tes | Validasi formulir Admin dan pengajuan |
-| Koleksi Postman | 55 permintaan | Akun dan sesi (17), katalog sampai Admin (38) |
-
-```powershell
-npm.cmd test
-```
-
-Jalankan perintah di atas dari folder `backend`. Tesnya memakai database terpisah bernama `makmur_test`, jadi isi katalog tidak tersentuh. Unit test Android dijalankan dari folder utama:
-
-```powershell
-.\gradlew.bat testDebugUnitTest
-```
-
 ## Batasan saat ini
 
-- Server berjalan di laptop dan hanya bisa dihubungi dari emulator di laptop yang sama. Belum ada server online.
-- Pengujian tampilan dilakukan di emulator Pixel 6a dengan Android 16. HP fisik dan Android 8.0 belum diuji.
+- Server berjalan di laptop dan hanya bisa dihubungi dari emulator atau HP yang tersambung ke laptop itu. Belum ada server online.
+- Pengujian dilakukan di emulator Android 16 dan Android 8.0, belum di HP fisik.
 - Belum ada fitur lupa kata sandi.
 
 ## Kredit
