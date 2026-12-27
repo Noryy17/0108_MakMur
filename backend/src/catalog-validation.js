@@ -7,6 +7,11 @@ function parseId(value) {
   return Number(value)
 }
 
+// Foto hasil upload disimpan sebagai path dengan nama acak buatan server.
+function isUploadedPhoto(value) {
+  return typeof value === 'string' && /^\/uploads\/[0-9a-f-]{36}\.(jpg|png)$/.test(value)
+}
+
 // Merapikan spasi lalu memeriksa kolom teks wajib. Pesan error disimpan ke objek errors.
 function requiredText(body, key, label, max, errors) {
   const text = typeof body?.[key] === 'string' ? body[key].trim().replace(/\s+/g, ' ') : ''
@@ -16,11 +21,27 @@ function requiredText(body, key, label, max, errors) {
   return text
 }
 
+// Foto boleh kosong, berupa tautan https, atau hasil upload.
+function optionalPhoto(body, errors) {
+  const value = body?.photo_url
+  if (value === undefined || value === null || value === '') return null
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (isUploadedPhoto(text)) return text
+  if (text.length > 500 || !/^https:\/\/\S+$/i.test(text) || !URL.canParse(text)) {
+    errors.photo_url = 'Tautan foto harus diawali https:// dan maksimal 500 karakter.'
+  }
+  return text
+}
+
 function validatePlace(body) {
   const errors = {}
   const name = requiredText(body, 'name', 'Nama tempat makan', 100, errors)
   const address = requiredText(body, 'address', 'Alamat', 200, errors)
-  return { name, address, errors }
+  // Jam buka hanya diperiksa kalau diisi.
+  const openingHours = String(body?.opening_hours ?? '').trim()
+    ? requiredText(body, 'opening_hours', 'Jam buka', 100, errors) : null
+  const photoUrl = optionalPhoto(body, errors)
+  return { name, address, openingHours, photoUrl, errors }
 }
 
 function validateCategory(body, withType) {
@@ -68,16 +89,7 @@ function validateMenu(body) {
     categoryIds = [...new Set(ids)]
   }
 
-  let photoUrl = null
-  if (body?.photo_url !== undefined && body.photo_url !== null && body.photo_url !== '') {
-    const text = typeof body.photo_url === 'string' ? body.photo_url.trim() : ''
-    if (text.length > 500 || !/^https:\/\/\S+$/i.test(text) || !URL.canParse(text)) {
-      errors.photo_url = 'Tautan foto harus diawali https:// dan maksimal 500 karakter.'
-    } else {
-      photoUrl = text
-    }
-  }
-
+  const photoUrl = optionalPhoto(body, errors)
   return { name, price, verifiedAt, categoryIds, photoUrl, errors }
 }
 
@@ -108,4 +120,4 @@ function validateSubmission(body) {
   return { type, placeName, placeAddress, message: message || null, errors }
 }
 
-module.exports = { parseId, validatePlace, validateCategory, validateMenu, validateSubmission, today }
+module.exports = { parseId, isUploadedPhoto, validatePlace, validateCategory, validateMenu, validateSubmission, today }
