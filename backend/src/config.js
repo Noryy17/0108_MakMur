@@ -1,4 +1,5 @@
 require('dotenv').config({ quiet: true })
+const path = require('node:path')
 const env = process.env
 
 function port(value, key) {
@@ -19,6 +20,8 @@ if (!env.DB_HOST || !env.DB_USER || !/^[a-zA-Z0-9_]{1,64}$/.test(env.DB_NAME || 
 module.exports = {
   port: port(env.PORT, 'PORT'),
   secret: env.JWT_SECRET,
+  // Folder foto menu hasil upload.
+  uploads: path.resolve(env.UPLOAD_DIR || 'uploads'),
   database: {
     host: env.DB_HOST,
     port: port(env.DB_PORT, 'DB_PORT'),
