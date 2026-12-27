@@ -70,11 +70,39 @@ test('REQ-PLACE-007 isian tempat makan yang tidak valid ditolak', async () => {
   assert.equal((await api('GET', '/places')).body.places.length, 2)
 })
 
-test('Tempat makan yang masih punya menu tidak bisa dihapus', async () => {
-  const result = await api('DELETE', '/admin/places/1', { token: admin })
-  assert.equal(result.status, 409)
-  assert.match(result.body.message, /2 menu/)
-  assert.equal((await api('GET', '/places/1')).body.menus.length, 2)
+test('SRS C.8 menghapus tempat makan ikut menghapus menu dan favoritnya dalam satu transaksi', async () => {
+  const count = async () => (await query(
+    'SELECT (SELECT COUNT(*) FROM place) AS places, (SELECT COUNT(*) FROM menu) AS menus, ' +
+    '(SELECT COUNT(*) FROM menu_category) AS links, (SELECT COUNT(*) FROM favorite) AS favorites, ' +
+    '(SELECT COUNT(*) FROM category) AS categories'
+  ))[0]
+  await api('PUT', '/favorites/1', { token: user })
+  const start = await count()
+
+  const body = { name: 'Warung Hapus', address: 'Jalan Uji 9' }
+  const id = (await api('POST', '/admin/places', { token: admin, body })).body.place.place_id
+  for (const name of ['Mie Satu', 'Mie Dua']) {
+    await api('POST', '/admin/places/' + id + '/menus', { token: admin, body: menuBody({ name, category_ids: [1, 4] }) })
+  }
+  await api('PUT', '/favorites/' + id, { token: user })
+  await query(
+    "INSERT INTO submission (user_id, place_id, type, message) SELECT user_id, ?, 'saran_kritik', 'Uji hapus' FROM user WHERE email = ?",
+    [id, 'user@example.com']
+  )
+  const filled = await count()
+  assert.deepEqual([filled.menus - start.menus, filled.links - start.links, filled.favorites - start.favorites], [2, 4, 1])
+
+  // Kalau penghapusan tempatnya gagal, menunya juga harus batal terhapus.
+  await query("CREATE TRIGGER gagal BEFORE DELETE ON place FOR EACH ROW SIGNAL SQLSTATE '45000'")
+  assert.equal((await api('DELETE', '/admin/places/' + id, { token: admin })).status, 500)
+  await query('DROP TRIGGER gagal')
+  assert.deepEqual(await count(), filled)
+
+  assert.equal((await api('DELETE', '/admin/places/' + id, { token: admin })).status, 200)
+  assert.deepEqual(await count(), start)
+  assert.deepEqual(await query("SELECT place_id FROM submission WHERE message = 'Uji hapus'"), [{ place_id: null }])
+  assert.equal((await api('DELETE', '/admin/places/' + id, { token: admin })).status, 404)
+  await api('DELETE', '/favorites/1', { token: user })
 })
 
 test('REQ-CAT-007, 008, 009 kelola kategori tanpa menghilangkan menu', async () => {
