@@ -1,5 +1,6 @@
 const MAX_ID = 4294967295
 const MAX_PRICE = 10000000
+const MAX_MESSAGE = 1000
 
 function parseId(value) {
   if (!/^[1-9]\d*$/.test(String(value)) || Number(value) > MAX_ID) return null
@@ -80,4 +81,31 @@ function validateMenu(body) {
   return { name, price, verifiedAt, categoryIds, photoUrl, errors }
 }
 
-module.exports = { parseId, validatePlace, validateCategory, validateMenu, today }
+// Usulan warung wajib punya nama dan alamat, catatannya boleh kosong. Saran wajib punya isi pesan.
+// Kolom yang tidak dipakai disimpan sebagai null.
+function validateSubmission(body) {
+  const errors = {}
+  const type = body?.type
+  let placeName = null
+  let placeAddress = null
+  // Pesan boleh beberapa baris, jadi pindah barisnya dipertahankan.
+  const message = typeof body?.message === 'string' ? body.message.replace(/\r\n?/g, '\n').trim() : ''
+
+  if (type === 'rekomendasi') {
+    placeName = requiredText(body, 'place_name', 'Nama tempat makan', 100, errors)
+    placeAddress = requiredText(body, 'place_address', 'Alamat', 200, errors)
+  } else if (type !== 'saran_kritik') {
+    errors.type = 'Jenis pengajuan tidak valid.'
+  } else if (!message) {
+    errors.message = 'Pesan wajib diisi.'
+  }
+  const label = type === 'rekomendasi' ? 'Catatan' : 'Pesan'
+  if (Array.from(message).length > MAX_MESSAGE) {
+    errors.message = label + ' maksimal ' + MAX_MESSAGE + ' karakter.'
+  } else if (message && !/[\p{L}\p{N}]/u.test(message)) {
+    errors.message = label + ' harus memuat huruf atau angka.'
+  }
+  return { type, placeName, placeAddress, message: message || null, errors }
+}
+
+module.exports = { parseId, validatePlace, validateCategory, validateMenu, validateSubmission, today }
