@@ -67,11 +67,12 @@ Akun dan pengajuan di gambar adalah contoh. Gambar piring kosong berarti menu it
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFE3F0", "primaryBorderColor": "#D92B77", "primaryTextColor": "#261B22", "lineColor": "#D92B77", "clusterBkg": "#FFF7FB", "clusterBorder": "#F3A6C8", "edgeLabelBackground": "#FFFFFF"}}}%%
-flowchart LR
+flowchart TB
   subgraph HP["Aplikasi Android"]
+    direction LR
     UI["Layar<br>Jetpack Compose"] --> VM["ViewModel"] --> R["Repository<br>Retrofit"]
   end
-  R -- "JSON + JWT" --> API["REST API<br>Express 5"]
+  HP -- "JSON + JWT" --> API["REST API<br>Express 5"]
   API --> DB[("MySQL")]
   API --> F["Folder foto"]
 ```
@@ -99,7 +100,6 @@ Aplikasi memakai pola MVVM. Layar hanya menampilkan keadaan dari ViewModel, seda
 <summary><b>Susunan database</b></summary>
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFE3F0", "primaryBorderColor": "#D92B77", "primaryTextColor": "#261B22", "lineColor": "#D92B77", "edgeLabelBackground": "#FFFFFF"}}}%%
 erDiagram
   user ||--o{ favorite : menyimpan
   user ||--o{ submission : mengirim
