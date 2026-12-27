@@ -5,50 +5,45 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val MakMurColorScheme = lightColorScheme(
-    primary = MakMurGreen,
-    onPrimary = MakMurWhite,
+    primary = PinkStrong,
+    onPrimary = White,
+    primaryContainer = PinkSoft,
+    onPrimaryContainer = PinkDeep,
 
-    primaryContainer = MakMurGreenLight,
-    onPrimaryContainer = MakMurGreenDark,
+    secondary = Ink,
+    onSecondary = White,
+    secondaryContainer = PinkSoft,
+    onSecondaryContainer = PinkDeep,
 
-    secondary = MakMurGreenDark,
-    onSecondary = MakMurWhite,
-    secondaryContainer = MakMurGreenLight,
-    onSecondaryContainer = MakMurGreenDark,
+    tertiary = Green,
+    onTertiary = White,
+    tertiaryContainer = Cloud,
+    onTertiaryContainer = Ink,
 
-    tertiary = MakMurGreenDark,
-    onTertiary = MakMurWhite,
-    tertiaryContainer = MakMurGreenLight,
-    onTertiaryContainer = MakMurGreenDark,
+    background = White,
+    onBackground = Ink,
+    surface = White,
+    onSurface = Ink,
+    surfaceVariant = Cloud,
+    onSurfaceVariant = InkSoft,
+    surfaceContainerLowest = White,
+    surfaceContainerLow = White,
+    surfaceContainer = White,
+    surfaceContainerHigh = White,
+    surfaceContainerHighest = Cloud,
 
-    background = MakMurBackground,
-    onBackground = MakMurTextPrimary,
+    inverseSurface = Ink,
+    inverseOnSurface = White,
+    outline = FieldLine,
+    outlineVariant = Line,
 
-    surface = MakMurWhite,
-    onSurface = MakMurTextPrimary,
-
-    surfaceVariant = MakMurBackground,
-    onSurfaceVariant = MakMurTextSecondary,
-    surfaceContainerLowest = MakMurWhite,
-    surfaceContainerLow = MakMurWhite,
-    surfaceContainer = MakMurWhite,
-    surfaceContainerHigh = MakMurWhite,
-    surfaceContainerHighest = MakMurBackground,
-
-    outline = MakMurOutline,
-    outlineVariant = MakMurBorder,
-
-    error = MakMurError,
-    onError = MakMurWhite
+    error = PinkDeep,
+    onError = White,
+    errorContainer = PinkSoft,
+    onErrorContainer = PinkDeep
 )
 
 @Composable
-fun MakMurTheme(
-    content: @Composable () -> Unit
-) {
-    MaterialTheme(
-        colorScheme = MakMurColorScheme,
-        typography = Typography,
-        content = content
-    )
+fun MakMurTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = MakMurColorScheme, typography = Typography, content = content)
 }
