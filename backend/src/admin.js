@@ -166,6 +166,38 @@ admin.delete('/menus/:id', async (req, res) => {
   res.json({ message: 'Menu dihapus.' })
 })
 
+// ---------- Pengajuan ----------
+
+const submissionQuery =
+  'SELECT s.submission_id, s.type, s.place_name, s.place_address, s.message, s.status, ' +
+  "DATE_FORMAT(s.created_at, '%Y-%m-%dT%H:%i') AS created_at, u.name AS sender_name, u.email AS sender_email " +
+  'FROM submission s JOIN user u ON u.user_id = s.user_id '
+
+// Yang belum dicek tampil paling atas, lalu yang terbaru.
+admin.get('/submissions', async (req, res) => {
+  const [submissions] = await db.query(
+    submissionQuery + "ORDER BY s.status = 'reviewed', s.created_at DESC, s.submission_id DESC"
+  )
+  res.json({ submissions })
+})
+
+admin.get('/submissions/:id', async (req, res) => {
+  const [rows] = await db.execute(submissionQuery + 'WHERE s.submission_id = ?', [req.id])
+  if (rows.length === 0) throw new Rejected(404, 'Pengajuan tidak ditemukan.')
+  res.json({ submission: rows[0] })
+})
+
+// Hanya mengubah penanda pemeriksaan. Isi pengajuan dan katalog tidak ikut berubah.
+admin.put('/submissions/:id/status', async (req, res) => {
+  const status = req.body?.status
+  if (status !== 'pending' && status !== 'reviewed') {
+    return invalid(res, { status: 'Status pengajuan tidak valid.' })
+  }
+  const [result] = await db.execute('UPDATE submission SET status = ? WHERE submission_id = ?', [status, req.id])
+  if (result.affectedRows === 0) throw new Rejected(404, 'Pengajuan tidak ditemukan.')
+  res.json({ message: status === 'reviewed' ? 'Ditandai sudah dicek.' : 'Ditandai belum dicek.' })
+})
+
 // Mengubah Rejected menjadi jawaban JSON. Error lain diteruskan ke server.js.
 admin.use((error, req, res, next) => {
   if (!(error instanceof Rejected)) return next(error)
