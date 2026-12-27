@@ -184,21 +184,43 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 
 **14 November 2026**
 
-- **Rancangan awal**: Draf SRS versi 0.1. Belum ada commit karena masih tahap rancangan.
+- **SRS versi 0.1**: Draf pertama selesai, berisi gambaran aplikasi, fitur, tampilan, dan kebutuhan lain dari Bab 1 sampai Bab 6.
+  - Masalah yang diangkat: mahasiswa sulit menemukan tempat makan murah di sekitar kampus dengan informasi yang bisa dipercaya.
+  - Fitur dibagi menjadi enam kelompok: akun, tempat makan, kategori, menu, favorit, dan pengajuan.
+  - Ada 37 kebutuhan fungsional, dan setiap kebutuhan diberi kode supaya mudah dilacak saat koding dan pengujian.
+  - Rancangan awal memakai enam tabel yang saling terhubung.
+- **Yang belum diputuskan**: Tempat menjalankan backend, jenis database, versi Android minimum, dan gambar rancangan tampilan.
+- **Hasil minggu ini**: Arah aplikasi sudah jelas. Belum ada commit karena masih tahap rancangan.
 
 ### Minggu 2, Pertemuan 10 (19–25 November 2026)
 
 **23 November 2026**
 
-- **SRS versi 0.2**: Bab 1 sampai 6 dan Appendix A disatukan.
+- **SRS versi 0.2**: Bab 1 sampai 6 disatukan, ditambah Appendix A yang berisi daftar istilah.
 
 **24 November 2026**
 
-- **SRS versi 0.3**: Ruang lingkup menjadi enam fitur utama, ditambah tabel pertukaran data JSON dan kriteria pengujian.
+- **SRS versi 0.3**: Ruang lingkup dirapikan menjadi enam fitur utama.
+  - Rating, ulasan, tombol suka, promo, event, dan ubah profil tidak dikerjakan di versi awal.
+  - Mode Guest ditambahkan, jadi katalog bisa dilihat tanpa membuat akun.
+  - Kebutuhan fungsional bertambah dari 37 menjadi 59.
+  - Tabel pertukaran data JSON ditambahkan sebagai acuan antara aplikasi dan API.
+- **Keputusan teknis**: Backend memakai Node.js dan Express, dan database MySQL dijalankan lewat XAMPP di laptop.
+  - Aplikasi mendukung Android 8.0 ke atas.
+  - Kata sandi harus di-hash dengan bcrypt.
+- **Ukuran keberhasilan**: Lima target kecepatan dan enam ukuran kualitas ditulis supaya hasil akhirnya bisa diperiksa. Contohnya, pindah halaman paling lama 1 detik.
+- **Hasil minggu ini**: Backend, database, dan versi Android minimum yang belum diputuskan di Minggu 1 sudah ditentukan. Belum ada commit.
 
 ### Minggu 3, Pertemuan 11 (26 November – 2 Desember 2026)
 
-- **Persiapan**: Rancangan sudah selesai. Belum ada commit.
+**27 November 2026**
+
+- **Berkas SRS dirapikan**: SRS versi 0.3 disusun dalam bentuk Word dan PDF. Isinya tetap 59 kebutuhan fungsional.
+- **Acuan sebelum koding**: SRS dipakai sebagai pegangan saat membuat proyek Android di minggu berikutnya.
+  - Aplikasi: Kotlin, Jetpack Compose, MVVM, Navigation Compose, dan Retrofit.
+  - Server: REST API dengan data JSON. Aplikasi tidak pernah terhubung langsung ke database.
+  - Peran: Guest hanya melihat katalog, User bisa menyimpan favorit dan mengirim usulan, dan Admin mengelola data.
+- **Hasil minggu ini**: Rancangan siap dikerjakan. Belum ada commit, dan koding dimulai tanggal 3 Desember.
 
 ### Minggu 4, Pertemuan 12 (3–9 Desember 2026)
 
@@ -220,6 +242,12 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
   - Layar ini hanya menerima `onLoginClick`, `onRegisterClick`, dan `onGuestClick`. Tujuan setiap tombol diatur dari luar layar.
 - **Layar pertama aplikasi** ([`fb536ff`](https://github.com/Noryy17/0108_MakMur/commit/fb536ff)): `MainActivity` menampilkan `WelcomeScreen` saat aplikasi dibuka.
 - **Hasil minggu ini**: Tampilan awal dan tema sudah jadi. Tombolnya belum berpindah layar, dan itu dikerjakan di Minggu 5.
+
+**5 Desember 2026**
+
+- **Diagram dan kamus data di SRS**: SRS dilengkapi Appendix B yang berisi activity diagram, class diagram, ERD, gambar arsitektur, dan use case diagram.
+  - Appendix C berisi kamus data, yaitu nama kolom, tipe data, dan aturan setiap tabel.
+  - Bagian ini menjadi acuan saat membuat tabel MySQL di Minggu 5 dan Minggu 6.
 
 ### Minggu 5, Pertemuan 13 (10–16 Desember 2026)
 
@@ -268,36 +296,97 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 
 **21 Desember 2026**
 
-- **Katalog di server** ([`9a67d81`](https://github.com/Noryy17/0108_MakMur/commit/9a67d81), [`f939eb9`](https://github.com/Noryy17/0108_MakMur/commit/f939eb9), [`33e85e4`](https://github.com/Noryy17/0108_MakMur/commit/33e85e4)): Tabel katalog, data contoh, dan endpoint `/api/places`.
-- **Katalog di aplikasi** ([`aadc390`](https://github.com/Noryy17/0108_MakMur/commit/aadc390), [`1af4717`](https://github.com/Noryy17/0108_MakMur/commit/1af4717), [`0edf228`](https://github.com/Noryy17/0108_MakMur/commit/0edf228)): Daftar tempat makan dan menu dari API, ditambah rute profil dan detail.
-- **Koneksi API bersama** ([`187f23b`](https://github.com/Noryy17/0108_MakMur/commit/187f23b), [`b30c977`](https://github.com/Noryy17/0108_MakMur/commit/b30c977), [`afdd67d`](https://github.com/Noryy17/0108_MakMur/commit/afdd67d)): `ApiClient` dipakai bersama oleh `AuthRepository` dan `CatalogRepository`.
-- **Pesan dan warna** ([`4e78a7e`](https://github.com/Noryy17/0108_MakMur/commit/4e78a7e), [`aa40fcf`](https://github.com/Noryy17/0108_MakMur/commit/aa40fcf), [`fddc218`](https://github.com/Noryy17/0108_MakMur/commit/fddc218), [`c35bbc8`](https://github.com/Noryy17/0108_MakMur/commit/c35bbc8), [`c2e5497`](https://github.com/Noryy17/0108_MakMur/commit/c2e5497)): Pesan setelah berhasil daftar, warna tambahan, dan warna bilah sistem.
+- **Tabel katalog** ([`9a67d81`](https://github.com/Noryy17/0108_MakMur/commit/9a67d81)): `db:init` sekarang juga membuat tabel `place`, `category`, `menu`, dan `menu_category`.
+  - Kategori dibagi dua jenis, yaitu rasa dan penyajian.
+  - Satu menu bisa punya beberapa kategori, jadi hubungannya disimpan di `menu_category`.
+  - Setiap menu wajib punya tanggal verifikasi, supaya pengguna tahu kapan harganya terakhir dicek.
+- **Data contoh** ([`f939eb9`](https://github.com/Noryy17/0108_MakMur/commit/f939eb9)): Perintah `db:seed:catalog` mengisi dua warung contoh dengan lima menu untuk percobaan.
+  - Perintahnya aman dijalankan lagi karena data yang sudah ada tidak ditimpa.
+- **Endpoint katalog** ([`33e85e4`](https://github.com/Noryy17/0108_MakMur/commit/33e85e4)): `GET /api/places` mengirim daftar tempat makan, dan `GET /api/places/:id` mengirim detail beserta menunya.
+  - Keduanya bisa dibuka tanpa login karena Guest juga boleh melihat katalog.
+- **Katalog di aplikasi** ([`aadc390`](https://github.com/Noryy17/0108_MakMur/commit/aadc390)): `CatalogRepository` mengambil data, `CatalogViewModel` menyimpan keadaannya, dan `CatalogScreen` menampilkannya.
+  - Layar punya keadaan memuat, berhasil, dan gagal. Saat gagal ada tombol "Coba lagi".
+  - Harga ditulis dalam rupiah, tanggal memakai bahasa Indonesia, dan alamat bisa disalin.
+- **Halaman Guest** ([`1af4717`](https://github.com/Noryy17/0108_MakMur/commit/1af4717)): Halaman Guest memakai `CatalogScreen`, jadi kode daftar warung tidak ditulis dua kali.
+- **Rute detail dan profil** ([`0edf228`](https://github.com/Noryy17/0108_MakMur/commit/0edf228)): Rute `place/{placeId}` membuka warung yang dipilih, dan `account_profile` membuka profil.
+- **Koneksi API bersama** ([`187f23b`](https://github.com/Noryy17/0108_MakMur/commit/187f23b), [`b30c977`](https://github.com/Noryy17/0108_MakMur/commit/b30c977), [`afdd67d`](https://github.com/Noryy17/0108_MakMur/commit/afdd67d)): Alamat server sebelumnya ditulis di dua file.
+  - Sekarang alamatnya cukup di `ApiClient`, lalu dipakai bersama oleh `AuthRepository` dan `CatalogRepository`.
+- **Pesan berhasil daftar** ([`aa40fcf`](https://github.com/Noryy17/0108_MakMur/commit/aa40fcf), [`4e78a7e`](https://github.com/Noryy17/0108_MakMur/commit/4e78a7e), [`fddc218`](https://github.com/Noryy17/0108_MakMur/commit/fddc218)): Setelah mendaftar, halaman masuk menampilkan "Akun berhasil dibuat. Silakan masuk."
+- **Warna dan bilah sistem** ([`6161ca3`](https://github.com/Noryy17/0108_MakMur/commit/6161ca3), [`c35bbc8`](https://github.com/Noryy17/0108_MakMur/commit/c35bbc8), [`c2e5497`](https://github.com/Noryy17/0108_MakMur/commit/c2e5497)): Warna kartu dan garis dilengkapi di tema, dan ikon di bilah atas dibuat gelap supaya terbaca di latar terang.
+- **Catatan harga** ([`3c1e48d`](https://github.com/Noryy17/0108_MakMur/commit/3c1e48d)): Pengingat bahwa harga dapat berubah dipindah ke bagian bawah daftar menu, sesuai SRS.
+- **Hasil minggu ini**: Guest dan User sudah bisa melihat warung, menu, dan harga dari database. Pencarian dan filter dikerjakan di Minggu 7.
 
 ### Minggu 7, Pertemuan 15 (24–30 Desember 2026)
 
 **24 Desember 2026**
 
-- **Pencarian dan filter** ([`a93eb82`](https://github.com/Noryy17/0108_MakMur/commit/a93eb82)): Cari nama warung atau menu, lalu saring rasa, penyajian, dan harga.
-- **Admin dan sesi login** ([`2efa02c`](https://github.com/Noryy17/0108_MakMur/commit/2efa02c), [`87faded`](https://github.com/Noryy17/0108_MakMur/commit/87faded)): Kelola tempat makan, kategori, dan menu. Sesi login bertahan walau aplikasi ditutup.
+- **Pencarian dan filter** ([`a93eb82`](https://github.com/Noryy17/0108_MakMur/commit/a93eb82)): Kata kunci dicocokkan dengan nama warung dan nama menu.
+  - Hasil bisa disaring menurut rasa, penyajian, dan harga maksimal Rp15.000, Rp25.000, atau Rp35.000.
+  - Semua filter harus cocok pada menu yang sama, dan harga yang tepat di batas tetap ikut tampil.
+  - Aplikasi menunggu 0,3 detik setelah pengguna mengetik. Pencarian lama dibatalkan supaya hasilnya tidak menimpa yang baru.
+- **API Admin** ([`2efa02c`](https://github.com/Noryy17/0108_MakMur/commit/2efa02c)): Admin bisa menambah, mengubah, dan menghapus tempat makan, kategori, dan menu.
+  - Hak akses diperiksa di server. Tanpa login dijawab 401, dan akun yang bukan Admin dijawab 403.
+  - Tidak ada endpoint untuk menjadi Admin. Role hanya bisa diberikan dari laptop dengan `npm run admin:grant`.
+  - Tes otomatis API mulai dibuat.
+- **Layar Admin dan sesi login** ([`87faded`](https://github.com/Noryy17/0108_MakMur/commit/87faded)): Layar untuk mengelola tempat makan, menu, harga, tanggal verifikasi, dan kategori dibuat.
+  - `SessionStore` menyimpan sesi di file milik aplikasi, jadi login bertahan walaupun aplikasi ditutup.
+  - `TokenRefresher` meminta token baru saat server menjawab 401, lalu mengulang permintaan satu kali.
+  - File sesi tidak ikut dicadangkan, supaya token tidak keluar dari perangkat.
 
 **27 Desember 2026**
 
-- **Favorit** ([`24012cc`](https://github.com/Noryy17/0108_MakMur/commit/24012cc), [`2f25015`](https://github.com/Noryy17/0108_MakMur/commit/2f25015), [`4898f6f`](https://github.com/Noryy17/0108_MakMur/commit/4898f6f), [`6f10e2e`](https://github.com/Noryy17/0108_MakMur/commit/6f10e2e)): Simpan dan hapus warung favorit lewat `FavoritesViewModel`.
-- **Warna, font, dan ikon** ([`66cfc29`](https://github.com/Noryy17/0108_MakMur/commit/66cfc29), [`c7a5f43`](https://github.com/Noryy17/0108_MakMur/commit/c7a5f43), [`c85670d`](https://github.com/Noryy17/0108_MakMur/commit/c85670d), [`9fa0e76`](https://github.com/Noryy17/0108_MakMur/commit/9fa0e76), [`830e29a`](https://github.com/Noryy17/0108_MakMur/commit/830e29a), [`81bd627`](https://github.com/Noryy17/0108_MakMur/commit/81bd627)): Tema merah muda dan oranye, Host Grotesk, Plus Jakarta Sans, dan ikon aplikasi baru.
-- **Komponen bersama** ([`25559d2`](https://github.com/Noryy17/0108_MakMur/commit/25559d2), [`4a529d2`](https://github.com/Noryy17/0108_MakMur/commit/4a529d2), [`252a334`](https://github.com/Noryy17/0108_MakMur/commit/252a334), [`1bc1ed8`](https://github.com/Noryy17/0108_MakMur/commit/1bc1ed8), [`75f5853`](https://github.com/Noryy17/0108_MakMur/commit/75f5853), [`77534da`](https://github.com/Noryy17/0108_MakMur/commit/77534da), [`1b84f9d`](https://github.com/Noryy17/0108_MakMur/commit/1b84f9d)): Tombol, kolom isian, baris menu, foto piring, dan lembar konfirmasi.
-- **Layar baru** ([`0fb5e3e`](https://github.com/Noryy17/0108_MakMur/commit/0fb5e3e), [`c5a9ec0`](https://github.com/Noryy17/0108_MakMur/commit/c5a9ec0), [`91e2499`](https://github.com/Noryy17/0108_MakMur/commit/91e2499), [`a387773`](https://github.com/Noryy17/0108_MakMur/commit/a387773), [`d703e8f`](https://github.com/Noryy17/0108_MakMur/commit/d703e8f), [`585d9e5`](https://github.com/Noryy17/0108_MakMur/commit/585d9e5), [`d50dc8b`](https://github.com/Noryy17/0108_MakMur/commit/d50dc8b), [`16f87f6`](https://github.com/Noryy17/0108_MakMur/commit/16f87f6)): Home, Kategori, Detail, Profil, dan menu bawah dengan desain baru.
-- **Pengajuan** ([`3d4b33f`](https://github.com/Noryy17/0108_MakMur/commit/3d4b33f), [`5953da7`](https://github.com/Noryy17/0108_MakMur/commit/5953da7), [`9aa9a43`](https://github.com/Noryy17/0108_MakMur/commit/9aa9a43), [`c243a96`](https://github.com/Noryy17/0108_MakMur/commit/c243a96), [`5595ac8`](https://github.com/Noryy17/0108_MakMur/commit/5595ac8), [`efb45b7`](https://github.com/Noryy17/0108_MakMur/commit/efb45b7), [`fc5ce63`](https://github.com/Noryy17/0108_MakMur/commit/fc5ce63), [`115af6a`](https://github.com/Noryy17/0108_MakMur/commit/115af6a)): User mengirim usulan, saran, atau kritik, lalu Admin meninjaunya.
-- **Foto** ([`b09b352`](https://github.com/Noryy17/0108_MakMur/commit/b09b352), [`673c150`](https://github.com/Noryy17/0108_MakMur/commit/673c150), [`4094556`](https://github.com/Noryy17/0108_MakMur/commit/4094556), [`90696f0`](https://github.com/Noryy17/0108_MakMur/commit/90696f0), [`dcc8abd`](https://github.com/Noryy17/0108_MakMur/commit/dcc8abd), [`7943f3b`](https://github.com/Noryy17/0108_MakMur/commit/7943f3b)): Admin memilih foto dari galeri. Foto dikecilkan dulu sebelum dikirim ke server.
-- **Hapus tempat makan** ([`703ddd6`](https://github.com/Noryy17/0108_MakMur/commit/703ddd6), [`c05c2f6`](https://github.com/Noryy17/0108_MakMur/commit/c05c2f6)): Menu dan favoritnya ikut terhapus dalam satu transaksi, dan dampaknya ditulis sebelum dihapus.
-- **Kecepatan dan Android 8** ([`174c7d8`](https://github.com/Noryy17/0108_MakMur/commit/174c7d8), [`f97a416`](https://github.com/Noryy17/0108_MakMur/commit/f97a416)): Pindah layar dan filter lebih cepat, dan keyboard tidak lagi terbuka sendiri di Android 8.
-- **Pengujian** ([`1ddb720`](https://github.com/Noryy17/0108_MakMur/commit/1ddb720), [`ae8b34f`](https://github.com/Noryy17/0108_MakMur/commit/ae8b34f), [`1345145`](https://github.com/Noryy17/0108_MakMur/commit/1345145), [`a516d7d`](https://github.com/Noryy17/0108_MakMur/commit/a516d7d), [`0791c09`](https://github.com/Noryy17/0108_MakMur/commit/0791c09), [`19950ce`](https://github.com/Noryy17/0108_MakMur/commit/19950ce)): Unit test Android, tes API, dan koleksi Postman Admin.
+- **Favorit** ([`24012cc`](https://github.com/Noryy17/0108_MakMur/commit/24012cc), [`2f25015`](https://github.com/Noryy17/0108_MakMur/commit/2f25015), [`4898f6f`](https://github.com/Noryy17/0108_MakMur/commit/4898f6f), [`6f10e2e`](https://github.com/Noryy17/0108_MakMur/commit/6f10e2e)): User bisa menyimpan warung, melihat daftarnya, dan menghapusnya.
+  - Pemilik favorit diambil dari sesi login, jadi favorit akun lain tidak bisa dibuka.
+  - Satu `FavoritesViewModel` dipakai bersama supaya ikon hati sama di semua layar.
+  - Ikon hati baru berubah setelah server berhasil menyimpan.
+- **Warna dan font** ([`66cfc29`](https://github.com/Noryy17/0108_MakMur/commit/66cfc29), [`c7a5f43`](https://github.com/Noryy17/0108_MakMur/commit/c7a5f43), [`c85670d`](https://github.com/Noryy17/0108_MakMur/commit/c85670d), [`9fa0e76`](https://github.com/Noryy17/0108_MakMur/commit/9fa0e76), [`830e29a`](https://github.com/Noryy17/0108_MakMur/commit/830e29a)): Warna hijau diganti dengan merah muda, oranye, dan kuning.
+  - Judul dan harga memakai Host Grotesk, dan teks biasa memakai Plus Jakarta Sans.
+- **Ikon dan foto makanan** ([`1af4939`](https://github.com/Noryy17/0108_MakMur/commit/1af4939), [`81bd627`](https://github.com/Noryy17/0108_MakMur/commit/81bd627), [`7c21891`](https://github.com/Noryy17/0108_MakMur/commit/7c21891), [`2ad9284`](https://github.com/Noryy17/0108_MakMur/commit/2ad9284), [`5855c13`](https://github.com/Noryy17/0108_MakMur/commit/5855c13), [`412ac23`](https://github.com/Noryy17/0108_MakMur/commit/412ac23), [`f2c1370`](https://github.com/Noryy17/0108_MakMur/commit/f2c1370)): Ikon aplikasi digambar ulang menjadi piring dengan huruf M.
+  - Foto makanan diambil dari Unsplash, dan sumbernya dicatat.
+- **Komponen bersama** ([`25559d2`](https://github.com/Noryy17/0108_MakMur/commit/25559d2), [`4a529d2`](https://github.com/Noryy17/0108_MakMur/commit/4a529d2), [`252a334`](https://github.com/Noryy17/0108_MakMur/commit/252a334), [`1bc1ed8`](https://github.com/Noryy17/0108_MakMur/commit/1bc1ed8), [`75f5853`](https://github.com/Noryy17/0108_MakMur/commit/75f5853), [`77534da`](https://github.com/Noryy17/0108_MakMur/commit/77534da), [`1b84f9d`](https://github.com/Noryy17/0108_MakMur/commit/1b84f9d)): Tombol, kolom isian, baris menu, foto piring, dan lembar konfirmasi dibuat satu kali lalu dipakai di banyak layar.
+  - Guest yang membuka fitur khusus akun mendapat ajakan masuk atau daftar dengan kalimat dari SRS.
+- **Layar pembuka dan formulir akun** ([`0fb5e3e`](https://github.com/Noryy17/0108_MakMur/commit/0fb5e3e), [`c5a9ec0`](https://github.com/Noryy17/0108_MakMur/commit/c5a9ec0)): Layar pembuka memakai foto makanan, dan formulir masuk serta daftar mengikuti desain baru.
+- **Home dan menu bawah** ([`91e2499`](https://github.com/Noryy17/0108_MakMur/commit/91e2499), [`d50dc8b`](https://github.com/Noryy17/0108_MakMur/commit/d50dc8b), [`16f87f6`](https://github.com/Noryy17/0108_MakMur/commit/16f87f6)): Menu bawah berisi Home, Kategori, Favorit, dan Profil, sesuai SRS.
+  - Satu Home dipakai semua peran. Guest melihat "Mode Tamu", dan pengguna yang login disapa dengan namanya.
+- **Halaman Kategori** ([`a27b430`](https://github.com/Noryy17/0108_MakMur/commit/a27b430), [`a387773`](https://github.com/Noryy17/0108_MakMur/commit/a387773)): Menu ditampilkan dalam dua kolom, dengan lembar filter dan tombol Reset Filter.
+- **Detail tempat makan** ([`d703e8f`](https://github.com/Noryy17/0108_MakMur/commit/d703e8f), [`7943f3b`](https://github.com/Noryy17/0108_MakMur/commit/7943f3b)): Berisi foto, alamat yang bisa disalin, harga termurah, tanggal harga terakhir dicek, dan daftar menu.
+- **Profil** ([`585d9e5`](https://github.com/Noryy17/0108_MakMur/commit/585d9e5)): Menampilkan nama, email, dan role. Aplikasi bertanya dulu sebelum pengguna keluar.
+- **Tampilan Admin** ([`47a0802`](https://github.com/Noryy17/0108_MakMur/commit/47a0802), [`f973d05`](https://github.com/Noryy17/0108_MakMur/commit/f973d05), [`2d71486`](https://github.com/Noryy17/0108_MakMur/commit/2d71486), [`27d01c8`](https://github.com/Noryy17/0108_MakMur/commit/27d01c8), [`1ce3aed`](https://github.com/Noryy17/0108_MakMur/commit/1ce3aed)): Layar Admin memakai komponen yang sama dengan layar lain supaya tampilannya seragam.
+- **Pembersihan kode** ([`42cd442`](https://github.com/Noryy17/0108_MakMur/commit/42cd442), [`be571dc`](https://github.com/Noryy17/0108_MakMur/commit/be571dc), [`2f25129`](https://github.com/Noryy17/0108_MakMur/commit/2f25129)): Tiga layar lama yang sudah digantikan dihapus.
+- **Pengajuan di server** ([`3d4b33f`](https://github.com/Noryy17/0108_MakMur/commit/3d4b33f), [`ef9a175`](https://github.com/Noryy17/0108_MakMur/commit/ef9a175), [`6384f38`](https://github.com/Noryy17/0108_MakMur/commit/6384f38), [`5953da7`](https://github.com/Noryy17/0108_MakMur/commit/5953da7), [`9aa9a43`](https://github.com/Noryy17/0108_MakMur/commit/9aa9a43)): Tabel `submission` menyimpan usulan warung serta saran dan kritik.
+  - Nama pengirim diambil dari sesi login, bukan dari isian formulir.
+  - Kalau tempat makannya dihapus, isi pengajuannya tetap ada.
+- **Pengajuan di aplikasi** ([`c243a96`](https://github.com/Noryy17/0108_MakMur/commit/c243a96), [`5595ac8`](https://github.com/Noryy17/0108_MakMur/commit/5595ac8), [`efb45b7`](https://github.com/Noryy17/0108_MakMur/commit/efb45b7), [`fc5ce63`](https://github.com/Noryy17/0108_MakMur/commit/fc5ce63), [`db682f8`](https://github.com/Noryy17/0108_MakMur/commit/db682f8), [`115af6a`](https://github.com/Noryy17/0108_MakMur/commit/115af6a)): User mengirim usulan atau saran dari halaman Profil.
+  - Admin melihat pengajuan yang belum dicek di urutan paling atas, lalu menandainya setelah dicek.
+  - Usulan tidak otomatis masuk katalog. Admin memeriksanya dulu, lalu menambahkannya sendiri.
+- **Foto di server** ([`b09b352`](https://github.com/Noryy17/0108_MakMur/commit/b09b352), [`673c150`](https://github.com/Noryy17/0108_MakMur/commit/673c150), [`214e165`](https://github.com/Noryy17/0108_MakMur/commit/214e165)): Server hanya menerima JPG dan PNG, dan jenisnya dikenali dari isi file.
+  - Nama file dibuat acak oleh server, dan foto yang sudah tidak dipakai ikut dihapus.
+- **Foto di aplikasi** ([`4094556`](https://github.com/Noryy17/0108_MakMur/commit/4094556), [`ce7fe50`](https://github.com/Noryy17/0108_MakMur/commit/ce7fe50), [`90696f0`](https://github.com/Noryy17/0108_MakMur/commit/90696f0), [`dcc8abd`](https://github.com/Noryy17/0108_MakMur/commit/dcc8abd), [`b1a513f`](https://github.com/Noryy17/0108_MakMur/commit/b1a513f)): Admin memilih foto dari galeri dan melihat pratinjaunya sebelum menyimpan.
+  - Foto dikecilkan dan diubah menjadi JPG supaya ringan dikirim.
+- **Hapus tempat makan** ([`703ddd6`](https://github.com/Noryy17/0108_MakMur/commit/703ddd6), [`c05c2f6`](https://github.com/Noryy17/0108_MakMur/commit/c05c2f6)): Sebelumnya tempat makan yang masih punya menu tidak bisa dihapus. Aturannya diubah supaya sesuai SRS.
+  - Menu dan favoritnya ikut terhapus dalam satu transaksi. Kalau ada yang gagal, semuanya dibatalkan.
+  - Jumlah menu yang ikut terhapus ditulis dulu sebelum Admin menekan hapus.
+- **Kecepatan** ([`f97a416`](https://github.com/Noryy17/0108_MakMur/commit/f97a416)): Hasil lama tetap terlihat selama filter dimuat, jadi layar tidak kosong dulu.
+- **Perpindahan layar dan Android 8** ([`174c7d8`](https://github.com/Noryy17/0108_MakMur/commit/174c7d8)): Animasi pindah layar dipersingkat dari 0,7 detik menjadi 0,15 detik.
+  - Di Android 8, keyboard tidak lagi terbuka sendiri saat aplikasi dibuka.
+- **Alamat server** ([`5120c96`](https://github.com/Noryy17/0108_MakMur/commit/5120c96), [`ccf988a`](https://github.com/Noryy17/0108_MakMur/commit/ccf988a)): Alamat untuk emulator dan HP dibedakan otomatis. Pemakaian di HP fisik belum dicoba.
+- **Pengujian** ([`1ddb720`](https://github.com/Noryy17/0108_MakMur/commit/1ddb720), [`ae8b34f`](https://github.com/Noryy17/0108_MakMur/commit/ae8b34f), [`1345145`](https://github.com/Noryy17/0108_MakMur/commit/1345145), [`b1d5d84`](https://github.com/Noryy17/0108_MakMur/commit/b1d5d84), [`a516d7d`](https://github.com/Noryy17/0108_MakMur/commit/a516d7d), [`0791c09`](https://github.com/Noryy17/0108_MakMur/commit/0791c09), [`19950ce`](https://github.com/Noryy17/0108_MakMur/commit/19950ce)): API punya 34 tes otomatis, dan aplikasi Android punya 11 unit test.
+  - Koleksi Postman Admin berisi 39 permintaan, dari katalog sampai pengajuan.
+  - Hasil dan gambarnya ada di bagian [Pengujian](#pengujian).
 - **Penyesuaian dengan SRS** ([`05f66d1`](https://github.com/Noryy17/0108_MakMur/commit/05f66d1), [`cf7e54f`](https://github.com/Noryy17/0108_MakMur/commit/cf7e54f), [`4b92cdd`](https://github.com/Noryy17/0108_MakMur/commit/4b92cdd), [`bea1239`](https://github.com/Noryy17/0108_MakMur/commit/bea1239), [`0346292`](https://github.com/Noryy17/0108_MakMur/commit/0346292)): Kolom jam buka dihapus karena tidak ada di SRS.
-- **Panduan dan README** ([`fcb853c`](https://github.com/Noryy17/0108_MakMur/commit/fcb853c), [`f2d8f5f`](https://github.com/Noryy17/0108_MakMur/commit/f2d8f5f), [`2a055b2`](https://github.com/Noryy17/0108_MakMur/commit/2a055b2), [`fe55380`](https://github.com/Noryy17/0108_MakMur/commit/fe55380)): Panduan User, Panduan Admin, dan bukti pengujian.
-- **Repo dipisah** ([`e8323d6`](https://github.com/Noryy17/0108_MakMur/commit/e8323d6), [`f640207`](https://github.com/Noryy17/0108_MakMur/commit/f640207)): Backend dipindah ke repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur).
+- **Panduan dan README** ([`fcb853c`](https://github.com/Noryy17/0108_MakMur/commit/fcb853c), [`f2d8f5f`](https://github.com/Noryy17/0108_MakMur/commit/f2d8f5f), [`2a055b2`](https://github.com/Noryy17/0108_MakMur/commit/2a055b2), [`fe55380`](https://github.com/Noryy17/0108_MakMur/commit/fe55380)): Panduan User dan Panduan Admin dibuat dalam bentuk PDF. README dilengkapi gambar, diagram, dan bukti pengujian.
+- **Repo dipisah** ([`e8323d6`](https://github.com/Noryy17/0108_MakMur/commit/e8323d6), [`f640207`](https://github.com/Noryy17/0108_MakMur/commit/f640207)): Backend dipindah ke repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur) sesuai permintaan pengumpulan. Riwayat commit-nya ikut dibawa.
+- **Hasil minggu ini**: Keenam fitur utama di SRS sudah selesai dan diuji.
 
 ### Minggu 8, Pertemuan 16 (31 Desember 2026)
 
-- **Presentasi**: Penjelasan, demo, dan wawancara.
+**31 Desember 2026**
+
+- **Rencana presentasi**: Penjelasan: masalah yang diselesaikan, tiga peran pengguna, dan susunan aplikasi, API, dan database.
+  - Demo Guest: melihat katalog, mencari, dan memakai filter tanpa login.
+  - Demo User: mendaftar, masuk, menyimpan favorit, dan mengirim usulan.
+  - Demo Admin: menambah, mengubah, dan menghapus data, lalu memeriksa pengajuan.
+  - Wawancara: menjelaskan kode dan keputusan yang diambil.
 
 ## Ketentuan proyek
 
