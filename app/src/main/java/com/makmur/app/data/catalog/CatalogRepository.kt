@@ -5,10 +5,20 @@ import com.makmur.app.data.ApiClient
 import retrofit2.http.GET
 import retrofit2.http.Path
 
+data class MenuPreview(
+    val name: String,
+    val price: Long,
+    @SerializedName("photo_url") val photoUrl: String?
+)
+
+// Tiga data terakhir hanya dikirim untuk kartu di Home dan Favorit.
 data class FoodPlace(
     @SerializedName("place_id") val id: Long,
     val name: String,
-    val address: String
+    val address: String,
+    @SerializedName("menu_count") val menuCount: Int = 0,
+    @SerializedName("verified_at") val verifiedAt: String? = null,
+    val preview: List<MenuPreview>? = null
 )
 
 data class FoodCategory(
