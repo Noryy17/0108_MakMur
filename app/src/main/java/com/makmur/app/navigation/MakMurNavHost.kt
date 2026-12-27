@@ -26,12 +26,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.makmur.app.data.session.SessionStore
+import com.makmur.app.data.submission.SubmissionType
 import com.makmur.app.ui.component.FavoriteControls
 import com.makmur.app.ui.component.LoginRequiredSheet
 import com.makmur.app.ui.screen.admin.AdminCategoriesScreen
 import com.makmur.app.ui.screen.admin.AdminHomeScreen
 import com.makmur.app.ui.screen.admin.AdminMenusScreen
 import com.makmur.app.ui.screen.admin.AdminPlacesScreen
+import com.makmur.app.ui.screen.admin.AdminSubmissionScreen
+import com.makmur.app.ui.screen.admin.AdminSubmissionsScreen
 import com.makmur.app.ui.screen.auth.AuthFormScreen
 import com.makmur.app.ui.screen.auth.AuthViewModel
 import com.makmur.app.ui.screen.auth.WelcomeScreen
@@ -41,6 +44,7 @@ import com.makmur.app.ui.screen.favorite.FavoritesScreen
 import com.makmur.app.ui.screen.favorite.FavoritesViewModel
 import com.makmur.app.ui.screen.home.HomeScreen
 import com.makmur.app.ui.screen.profile.ProfileScreen
+import com.makmur.app.ui.screen.submission.SubmissionScreen
 
 @Composable
 fun MakMurNavHost() {
@@ -84,6 +88,8 @@ fun MakMurNavHost() {
 
     val openPlace: (Long) -> Unit = { nav.navigate("place/$it") { launchSingleTop = true } }
     val openAdmin = { nav.navigate("admin_home") { launchSingleTop = true } }
+    val openAdminPlaces = { nav.navigate("admin_places") { launchSingleTop = true } }
+    val openSubmission: (String) -> Unit = { type -> nav.navigate("submission/$type") { launchSingleTop = true } }
     val openLogin = {
         auth.clearErrors()
         nav.navigate("login") { launchSingleTop = true }
@@ -213,6 +219,8 @@ fun MakMurNavHost() {
                     busy = auth.busy,
                     error = auth.message,
                     onFavorites = { openTab(MainTab.FAVORITES) },
+                    onSuggestPlace = { openSubmission(SubmissionType.PLACE) },
+                    onFeedback = { openSubmission(SubmissionType.FEEDBACK) },
                     onAdmin = openAdmin,
                     onLogout = auth::logout
                 )
@@ -226,12 +234,18 @@ fun MakMurNavHost() {
                 PlaceDetailScreen(placeId, favoriteControls, onBack = nav::back)
             }
 
+            // Dibuka dari Profil, jadi Guest selalu ditawari login lebih dulu (REQ-SUB-008).
+            composable("submission/{type}") {
+                if (user != null) SubmissionScreen(onBack = nav::back)
+            }
+
             // Layar Admin hanya ditampilkan untuk role admin. Server juga memeriksa role di setiap permintaan.
             composable("admin_home") {
                 if (user?.isAdmin == true) AdminHomeScreen(
                     onBack = nav::back,
-                    onPlaces = { nav.navigate("admin_places") { launchSingleTop = true } },
-                    onCategories = { nav.navigate("admin_categories") { launchSingleTop = true } }
+                    onPlaces = openAdminPlaces,
+                    onCategories = { nav.navigate("admin_categories") { launchSingleTop = true } },
+                    onSubmissions = { nav.navigate("admin_submissions") { launchSingleTop = true } }
                 )
             }
 
@@ -251,6 +265,20 @@ fun MakMurNavHost() {
                 arguments = listOf(navArgument("placeId") { type = NavType.LongType })
             ) {
                 if (user?.isAdmin == true) AdminMenusScreen(onBack = nav::back)
+            }
+
+            composable("admin_submissions") {
+                if (user?.isAdmin == true) AdminSubmissionsScreen(
+                    onBack = nav::back,
+                    onOpen = { nav.navigate("admin_submission/$it") { launchSingleTop = true } }
+                )
+            }
+
+            composable(
+                route = "admin_submission/{submissionId}",
+                arguments = listOf(navArgument("submissionId") { type = NavType.LongType })
+            ) {
+                if (user?.isAdmin == true) AdminSubmissionScreen(onBack = nav::back, onPlaces = openAdminPlaces)
             }
         }
     }
