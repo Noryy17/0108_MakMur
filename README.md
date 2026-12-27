@@ -20,11 +20,17 @@
   <a href="#tampilan">Tampilan</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
+  <a href="#progres">Progres</a> ·
   <a href="#pengujian">Pengujian</a> ·
   <a href="#menjalankan-proyek">Menjalankan</a> ·
   <a href="docs/panduan/Panduan-User.pdf">Panduan User</a> ·
   <a href="docs/panduan/Panduan-Admin.pdf">Panduan Admin</a>
 </p>
+
+| Repo | Isi |
+|---|---|
+| **0108_MakMur** (halaman ini) | Aplikasi Android |
+| [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur) | REST API dan database |
 
 ## Kenapa MakMur dibuat
 
@@ -160,18 +166,28 @@ app/src/main/java/com/makmur/app
 ├── data         akses API, sesi login, dan repository
 ├── navigation   rute antarlayar
 └── ui           tema, komponen, dan layar beserta ViewModel
-backend
-├── postman      koleksi uji Postman
-├── sql          skema tabel, dijalankan berurutan
-├── src          server, rute, dan validasi
-└── test         tes otomatis API
 docs
 ├── licenses     lisensi font dan foto
 ├── panduan      Panduan User dan Panduan Admin (PDF)
 └── screenshots  gambar di halaman ini
 ```
 
+Kode server ada di repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur).
+
 </details>
+
+## Progres
+
+| Tanggal | Yang dikerjakan |
+|---|---|
+| 3 Desember 2026 | Proyek dibuat, warna dan tema MakMur, layar pembuka |
+| 14 Desember 2026 | Navigasi antarlayar, formulir masuk dan daftar, Home awal untuk Guest |
+| 15 Desember 2026 | Validasi formulir, lalu daftar, masuk, dan keluar tersambung ke API |
+| 21 Desember 2026 | Katalog tempat makan dan menu tampil dari API |
+| 24 Desember 2026 | Pencarian, filter, layar Admin, dan sesi login yang bertahan |
+| 27 Desember 2026 | Favorit, pengajuan, foto, desain ulang tampilan, pengujian, dan panduan |
+
+Tanggalnya sesuai [riwayat commit](https://github.com/Noryy17/0108_MakMur/commits/master).
 
 ## Pengujian
 
@@ -226,13 +242,7 @@ Diukur di emulator Pixel 6a (Android 16) dengan server di laptop yang sama. Pada
 <details>
 <summary><b>Menjalankan tesnya sendiri</b></summary>
 
-Tes API dijalankan dari folder `backend`. Tesnya memakai database terpisah bernama `makmur_test`, jadi isi katalog tidak tersentuh.
-
-```powershell
-npm.cmd test
-```
-
-Unit test Android dijalankan dari folder utama.
+Unit test Android dijalankan dari folder repo ini. Tes API ada di repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur#pengujian).
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -246,14 +256,19 @@ Yang perlu dipasang: Android Studio, Node.js 20 atau lebih baru, dan XAMPP. Peri
 
 **1. Nyalakan MySQL** lewat XAMPP Control Panel.
 
-**2. Siapkan backend.** Buka terminal di folder `backend`.
+**2. Siapkan server.** Unduh repo API, lalu masuk ke foldernya.
+
+```powershell
+git clone https://github.com/Noryy17/0108_API_MakMur.git
+cd 0108_API_MakMur
+```
 
 ```powershell
 npm.cmd ci
 npm.cmd run setup
 ```
 
-Perintah kedua membuat file `.env` beserta kunci JWT acak. Buka `.env`, lalu sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan MySQL di laptopmu. Contohnya memakai port 3307, sedangkan bawaan XAMPP adalah 3306.
+`setup` membuat file `.env` beserta kunci JWT acak. Buka `.env`, lalu sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan MySQL di laptopmu. Contohnya memakai port 3307, sedangkan bawaan XAMPP adalah 3306.
 
 ```powershell
 npm.cmd run db:init
@@ -263,7 +278,13 @@ npm.cmd start
 
 `db:init` membuat tabel tanpa menghapus data yang ada. `db:seed:catalog` mengisi dua warung contoh dan boleh dilewati. Server siap kalau <http://127.0.0.1:3007/api/health> menampilkan `terhubung`.
 
-**3. Jalankan aplikasi.** Buka folder proyek di Android Studio, pilih emulator Android 8.0 atau lebih baru, lalu tekan Run. Emulator menghubungi laptop lewat alamat `10.0.2.2`, jadi tidak ada yang perlu diubah.
+**3. Jalankan aplikasi.** Unduh repo ini, lalu buka foldernya di Android Studio.
+
+```powershell
+git clone https://github.com/Noryy17/0108_MakMur.git
+```
+
+Tunggu Gradle selesai, pilih emulator Android 8.0 atau lebih baru, lalu tekan Run. Emulator menghubungi laptop lewat alamat `10.0.2.2`, jadi tidak ada yang perlu diubah.
 
 Untuk HP fisik, aktifkan USB debugging, sambungkan HP ke laptop dengan kabel, lalu jalankan perintah ini sebelum menekan Run. Ulangi kalau kabelnya sempat dicabut.
 
@@ -273,13 +294,13 @@ Untuk HP fisik, aktifkan USB debugging, sambungkan HP ke laptop dengan kabel, la
 
 Perintah itu meneruskan port 3007 di HP ke laptop, jadi server tetap tertutup dari jaringan Wi-Fi.
 
-**4. Buat Admin pertama.** Daftarkan akun lewat aplikasi, lalu jalankan perintah ini di folder `backend`. Setelah itu keluar dan masuk lagi di aplikasi.
+**4. Buat Admin pertama.** Daftarkan akun lewat aplikasi, lalu jalankan perintah ini di folder repo API. Setelah itu keluar dan masuk lagi di aplikasi.
 
 ```powershell
 npm.cmd run admin:grant -- email@contoh.com
 ```
 
-Daftar endpoint, struktur `.env`, dan solusi kendala ada di [README backend](backend/README.md).
+Daftar endpoint, struktur `.env`, dan solusi kendala ada di [README API](https://github.com/Noryy17/0108_API_MakMur#readme).
 
 ## Batasan saat ini
 
