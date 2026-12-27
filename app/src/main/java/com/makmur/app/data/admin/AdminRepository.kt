@@ -5,6 +5,9 @@ import com.makmur.app.data.ApiClient
 import com.makmur.app.data.catalog.CatalogRepository
 import com.makmur.app.data.catalog.FoodPlace
 import com.makmur.app.data.catalog.PlaceDetail
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -27,10 +30,17 @@ data class MenuInput(
     @SerializedName("photo_url") val photoUrl: String?
 )
 
-internal data class PlaceInput(val name: String, val address: String)
+data class PlaceInput(
+    val name: String,
+    val address: String,
+    @SerializedName("opening_hours") val openingHours: String?,
+    @SerializedName("photo_url") val photoUrl: String?
+)
+
 internal data class CategoryInput(val name: String, val type: String?)
 internal data class CategoryListResponse(val categories: List<AdminCategory>)
 internal data class AdminMessage(val message: String)
+internal data class PhotoResponse(@SerializedName("photo_url") val photoUrl: String)
 
 internal interface AdminApi {
     @POST("admin/places")
@@ -54,6 +64,9 @@ internal interface AdminApi {
     @DELETE("admin/categories/{id}")
     suspend fun deleteCategory(@Path("id") id: Long): AdminMessage
 
+    @POST("admin/photos")
+    suspend fun uploadPhoto(@Body photo: RequestBody): PhotoResponse
+
     @POST("admin/places/{id}/menus")
     suspend fun addMenu(@Path("id") placeId: Long, @Body input: MenuInput): AdminMessage
 
@@ -73,10 +86,8 @@ internal class AdminRepository {
     suspend fun place(id: Long): PlaceDetail = catalog.place(id)
     suspend fun categories(): List<AdminCategory> = api.categories().categories
 
-    suspend fun savePlace(id: Long?, name: String, address: String): String {
-        val input = PlaceInput(name, address)
-        return (if (id == null) api.addPlace(input) else api.updatePlace(id, input)).message
-    }
+    suspend fun savePlace(id: Long?, input: PlaceInput): String =
+        (if (id == null) api.addPlace(input) else api.updatePlace(id, input)).message
 
     suspend fun deletePlace(id: Long): String = api.deletePlace(id).message
 
@@ -85,6 +96,10 @@ internal class AdminRepository {
         else api.updateCategory(id, CategoryInput(name, null))).message
 
     suspend fun deleteCategory(id: Long): String = api.deleteCategory(id).message
+
+    // Mengembalikan path foto di server untuk diisi ke photoUrl menu atau tempat makan.
+    suspend fun uploadPhoto(jpeg: ByteArray): String =
+        api.uploadPhoto(jpeg.toRequestBody("image/jpeg".toMediaType())).photoUrl
 
     suspend fun saveMenu(id: Long?, placeId: Long, input: MenuInput): String =
         (if (id == null) api.addMenu(placeId, input) else api.updateMenu(id, input)).message
