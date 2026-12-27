@@ -1049,16 +1049,29 @@
           "response": []
         },
         {
-          "name": "32 - Warung yang masih punya menu tidak terhapus",
+          "name": "32 - Tambah menu kedua",
           "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/admin/places/{{newPlaceId}}",
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/places/{{newPlaceId}}/menus",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
-            ]
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Menu kedua {{run}}\",\n  \"price\": 12000,\n  \"verified_at\": \"2026-12-15\",\n  \"category_ids\": [{{categoryId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "event": [
             {
@@ -1066,8 +1079,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
-                  "const hasil = pm.response.json();"
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
                 ]
               }
             }
@@ -1220,7 +1232,7 @@
           "response": []
         },
         {
-          "name": "38 - Hapus tempat makan",
+          "name": "38 - Hapus tempat makan beserta menunya",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/admin/places/{{newPlaceId}}",
@@ -1240,6 +1252,28 @@
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
                   "const hasil = pm.response.json();",
                   "[\"userToken\", \"adminToken\"].forEach(function (key) { pm.collectionVariables.set(key, \"\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "39 - Menunya ikut terhapus",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/places/search?q=Menu%20kedua%20{{run}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const hasil = pm.response.json();",
+                  "pm.test(\"Menu kedua tidak ada lagi\", function () { pm.expect(hasil.menus.length).to.eql(0); });"
                 ]
               }
             }
