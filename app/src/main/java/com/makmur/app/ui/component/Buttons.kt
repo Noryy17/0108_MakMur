@@ -88,7 +88,7 @@ fun CircleButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .background(container)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -99,6 +99,7 @@ fun CircleButton(
 
 // Pilihan berbentuk pil. Yang aktif diberi garis dan warna, bukan warna saja.
 // dropdown menandai chip yang membuka lembar pilihan.
+// Tingginya 40dp, tetapi Compose otomatis melebarkan area sentuhnya menjadi 48dp.
 @Composable
 fun ChoiceChip(
     text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
