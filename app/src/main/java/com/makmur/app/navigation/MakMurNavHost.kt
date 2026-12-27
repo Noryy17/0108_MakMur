@@ -1,5 +1,8 @@
 package com.makmur.app.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -16,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusTarget
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -124,6 +128,9 @@ fun MakMurNavHost() {
     }
 
     Scaffold(
+        // Android 8 memberi fokus ke bagian pertama yang bisa menerimanya saat aplikasi dibuka.
+        // Tanpa ini kolom cari yang kena, lalu keyboard muncul sendiri.
+        modifier = Modifier.focusTarget(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
@@ -134,7 +141,10 @@ fun MakMurNavHost() {
         NavHost(
             navController = nav,
             startDestination = startRoute,
-            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+            // Animasi bawaannya 0,7 detik, terlalu dekat dengan batas 1 detik di PERF-001.
+            enterTransition = { fadeIn(tween(150)) },
+            exitTransition = { fadeOut(tween(150)) }
         ) {
             composable("welcome") {
                 WelcomeScreen(
