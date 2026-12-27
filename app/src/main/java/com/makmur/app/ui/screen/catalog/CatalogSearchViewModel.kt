@@ -34,28 +34,33 @@ class CatalogSearchViewModel : ViewModel() {
     var state by mutableStateOf<CatalogState<CatalogSearchResults>>(CatalogState.Idle)
         private set
 
-    init {
-        load()
-    }
+    // Dipanggil setiap layar dibuka. Hasil lama tetap tampil sampai data terbaru datang.
+    fun refresh() = load(keepResult = true)
 
     fun editQuery(value: String) {
         filters = filters.copy(query = value.take(100))
         load(waitForTyping = true)
     }
 
-    // Menekan pilihan yang sama dua kali akan mematikannya lagi.
+    // null berarti "Semua", jadi filter pada kelompok itu mati.
     fun selectTaste(id: Long?) {
-        filters = filters.copy(tasteId = id.takeUnless { it == filters.tasteId })
+        filters = filters.copy(tasteId = id)
         load()
     }
 
     fun selectServing(id: Long?) {
-        filters = filters.copy(servingId = id.takeUnless { it == filters.servingId })
+        filters = filters.copy(servingId = id)
         load()
     }
 
-    fun selectPrice(price: Int) {
-        filters = filters.copy(maxPrice = price.takeUnless { it == filters.maxPrice })
+    fun selectPrice(limit: Int?) {
+        filters = filters.copy(maxPrice = limit)
+        load()
+    }
+
+    // Dibuka dari pilihan budget di Home: filter lama dibersihkan, lalu harga langsung aktif.
+    fun startWithBudget(maxPrice: Int) {
+        filters = SearchFilters(maxPrice = maxPrice)
         load()
     }
 
@@ -66,11 +71,11 @@ class CatalogSearchViewModel : ViewModel() {
 
     fun retry() = load()
 
-    private fun load(waitForTyping: Boolean = false) {
+    private fun load(waitForTyping: Boolean = false, keepResult: Boolean = false) {
         // Pencarian lama dibatalkan supaya hasil yang datang terlambat tidak menimpa hasil baru.
         searchJob?.cancel()
         val current = filters
-        state = CatalogState.Loading
+        if (!keepResult || state !is CatalogState.Ready) state = CatalogState.Loading
         searchJob = viewModelScope.launch {
             try {
                 if (waitForTyping) delay(300)
