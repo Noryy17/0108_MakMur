@@ -14,6 +14,7 @@ async function init() {
     await connection.query(fs.readFileSync('sql/002_catalog.sql', 'utf8'))
     await connection.query(fs.readFileSync('sql/003_favorite.sql', 'utf8'))
     await connection.query(fs.readFileSync('sql/004_submission.sql', 'utf8'))
+    await connection.query(fs.readFileSync('sql/005_place_detail.sql', 'utf8'))
     console.log('Database ' + name + ' serta tabel user, katalog, favorit, dan pengajuan siap.')
   } finally {
     await connection.end()
