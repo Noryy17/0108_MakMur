@@ -3,25 +3,27 @@ package com.makmur.app.ui.screen.admin
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.makmur.app.data.admin.AdminCategory
 import com.makmur.app.data.admin.AdminRepository
+import com.makmur.app.ui.component.ChoiceChip
+import com.makmur.app.ui.component.PillField
+import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.SectionTitle
+import com.makmur.app.ui.theme.InkSoft
 
 private val categoryTypes = listOf("rasa" to "Rasa", "penyajian" to "Penyajian")
 
@@ -68,30 +70,20 @@ fun AdminCategoriesScreen(onBack: () -> Unit, vm: AdminCategoriesViewModel = vie
     LaunchedEffect(vm) { vm.load() }
     val form = vm.form
 
-    AdminPage("Kategori", onBack, vm.notice, if (form == null) vm.error else null) {
-        item {
-            Button(onClick = { vm.openForm() }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                Text("Tambah kategori")
-            }
-        }
+    AdminPage("Kategori", onBack, notice = vm.notice, error = if (form == null) vm.error else null) {
+        item { PrimaryButton("Tambah kategori", { vm.openForm() }, enabled = !vm.busy) }
         adminContent(vm.data, vm::load) { categories ->
             categoryTypes.forEach { (type, label) ->
-                val group = categories.filter { it.type == type }
-                item(key = type) { Text(label, style = MaterialTheme.typography.titleLarge) }
-                if (group.isEmpty()) item { Text("Belum ada kategori.") }
-                items(group, key = { it.id }) { category ->
-                    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
+                item(key = type) { SectionTitle(label, Modifier.padding(top = 26.dp, bottom = 2.dp)) }
+                items(categories.filter { it.type == type }, key = { it.id }) { category ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 11.dp)) {
+                        Column(Modifier.weight(1f)) {
                             Text(category.name, style = MaterialTheme.typography.titleMedium)
-                            Text("Dipakai ${category.menuCount} menu", style = MaterialTheme.typography.bodyMedium)
-                            Row {
-                                TextButton(onClick = { vm.openForm(category) }, enabled = !vm.busy) { Text("Ubah") }
-                                TextButton(onClick = { vm.askDelete(category) }, enabled = !vm.busy) {
-                                    Text("Hapus", color = MaterialTheme.colorScheme.error)
-                                }
-                            }
+                            Text("Dipakai ${category.menuCount} menu", style = MaterialTheme.typography.bodySmall, color = InkSoft)
                         }
+                        AdminLinks(vm.busy, onEdit = { vm.openForm(category) }, onDelete = { vm.askDelete(category) })
                     }
+                    HorizontalDivider()
                 }
             }
         }
@@ -103,15 +95,11 @@ fun AdminCategoriesScreen(onBack: () -> Unit, vm: AdminCategoriesViewModel = vie
             busy = vm.busy, error = vm.error.takeIf { vm.fieldErrors.isEmpty() },
             onDismiss = vm::closeForm, onSave = vm::save
         ) {
-            AdminTextField("Nama kategori", form.name, { vm.edit(form.copy(name = it)) }, vm.fieldErrors["name"], !vm.busy)
+            PillField("Nama kategori", form.name, { vm.edit(form.copy(name = it)) }, error = vm.fieldErrors["name"], enabled = !vm.busy)
             // Jenis hanya dipilih saat membuat kategori baru.
             if (form.id == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 categoryTypes.forEach { (type, label) ->
-                    FilterChip(
-                        selected = form.type == type,
-                        onClick = { vm.edit(form.copy(type = type)) },
-                        label = { Text(label) }
-                    )
+                    ChoiceChip(label, form.type == type, { vm.edit(form.copy(type = type)) })
                 }
             }
         }
