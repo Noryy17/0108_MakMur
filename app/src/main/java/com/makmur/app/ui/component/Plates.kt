@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.makmur.app.data.ApiClient
 import com.makmur.app.ui.theme.BlockOrange
 import com.makmur.app.ui.theme.BlockPink
 import com.makmur.app.ui.theme.BlockYellow
@@ -46,7 +47,7 @@ fun Plate(photoUrl: String?, modifier: Modifier = Modifier, rim: Color = White) 
         ) { Box(Modifier.fillMaxSize(0.7f).border(1.5.dp, Ink.copy(alpha = 0.14f), CircleShape)) }
         if (!photoUrl.isNullOrBlank()) {
             AsyncImage(
-                model = photoUrl, contentDescription = null, contentScale = ContentScale.Crop,
+                model = ApiClient.photoAddress(photoUrl), contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         }
