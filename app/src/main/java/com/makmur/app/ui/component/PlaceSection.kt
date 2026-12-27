@@ -55,7 +55,7 @@ fun HeartButton(
     )
 }
 
-// Satu warung di Home dan Favorit: nama, alamat, tanggal cek, lalu tiga menu termurahnya.
+// Satu warung di Home dan Favorit: nama, alamat, tanggal cek, lalu tiga menunya. Yang berfoto didahulukan.
 @Composable
 fun PlaceSection(place: FoodPlace, favorites: FavoriteControls, onClick: () -> Unit) {
     val preview = place.preview.orEmpty()
