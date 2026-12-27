@@ -18,7 +18,9 @@ data class MenuSearchResult(
     val name: String,
     val price: Long,
     @SerializedName("place_id") val placeId: Long,
-    @SerializedName("place_name") val placeName: String
+    @SerializedName("place_name") val placeName: String,
+    @SerializedName("photo_url") val photoUrl: String?,
+    val categories: List<String>
 )
 
 data class CatalogSearchResults(
