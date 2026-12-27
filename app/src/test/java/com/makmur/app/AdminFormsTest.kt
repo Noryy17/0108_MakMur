@@ -1,5 +1,6 @@
 package com.makmur.app
 
+import com.makmur.app.data.ApiClient
 import com.makmur.app.ui.format.formatDate
 import com.makmur.app.ui.format.formatDateTime
 import com.makmur.app.ui.format.formatDay
@@ -23,6 +24,14 @@ class AdminFormsTest {
     }
 
     @Test
+    fun openingHoursAndPlacePhotoAreOptional() {
+        val place = PlaceForm(name = "Warung 1", address = "Jl. Uji", openingHours = "Setiap hari, 07.00–21.00")
+        assertTrue(place.copy(photoUrl = "/uploads/a.jpg").errors().isEmpty())
+        assertEquals(setOf("opening_hours"), place.copy(openingHours = "a".repeat(101)).errors().keys)
+        assertEquals(setOf("photo_url"), place.copy(photoUrl = "warung.jpg").errors().keys)
+    }
+
+    @Test
     fun categoryNameIsRequired() {
         assertEquals(setOf("name"), CategoryForm(name = " ").errors().keys)
         assertTrue(CategoryForm(name = "Asin & Gurih").errors().isEmpty())
@@ -40,6 +49,13 @@ class AdminFormsTest {
     fun futureDateAndUnsafePhotoAreRejected() {
         assertEquals(setOf("verified_at"), menu.copy(verifiedAt = today.plusDays(1)).errors(today).keys)
         assertEquals(setOf("photo_url"), menu.copy(photoUrl = "http://example.com/a.jpg").errors(today).keys)
+    }
+
+    @Test
+    fun uploadedPhotoIsAcceptedAndOpenedFromServer() {
+        assertTrue(menu.copy(photoUrl = "/uploads/a.jpg").errors(today).isEmpty())
+        assertTrue(ApiClient.photoAddress("/uploads/a.jpg").matches(Regex("http://[^/]+/uploads/a.jpg")))
+        assertEquals("https://example.com/a.jpg", ApiClient.photoAddress("https://example.com/a.jpg"))
     }
 
     @Test
