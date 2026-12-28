@@ -65,10 +65,10 @@ Akun dan pengajuan di gambar adalah contoh. Gambar piring kosong berarti menu it
 | Lihat warung, menu, harga, dan tanggal verifikasi | Ya | Ya | Ya | Selesai |
 | Cari nama warung atau menu | Ya | Ya | Ya | Selesai |
 | Filter harga, rasa, dan penyajian | Ya | Ya | Ya | Selesai |
-| Simpan warung favorit | – | Ya | Ya | Selesai |
+| Simpan, cari, dan filter warung favorit, serta beri catatan | – | Ya | Ya | Selesai |
 | Usulkan warung, kirim saran atau kritik | – | Ya | Ya | Selesai |
 | Kelola tempat makan, menu, foto, dan kategori | – | – | Ya | Selesai |
-| Tinjau pengajuan pengguna | – | – | Ya | Selesai |
+| Cari, tinjau, dan hapus pengajuan pengguna | – | – | Ya | Selesai |
 
 ## Cara kerja
 
@@ -147,6 +147,7 @@ erDiagram
     int favorite_id PK
     int user_id FK
     int place_id FK
+    string note
   }
   submission {
     int submission_id PK
@@ -376,7 +377,21 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 - **Penyesuaian dengan SRS** ([`05f66d1`](https://github.com/Noryy17/0108_MakMur/commit/05f66d1), [`cf7e54f`](https://github.com/Noryy17/0108_MakMur/commit/cf7e54f), [`4b92cdd`](https://github.com/Noryy17/0108_MakMur/commit/4b92cdd), [`bea1239`](https://github.com/Noryy17/0108_MakMur/commit/bea1239), [`0346292`](https://github.com/Noryy17/0108_MakMur/commit/0346292)): Kolom jam buka dihapus karena tidak ada di SRS.
 - **Panduan dan README** ([`fcb853c`](https://github.com/Noryy17/0108_MakMur/commit/fcb853c), [`f2d8f5f`](https://github.com/Noryy17/0108_MakMur/commit/f2d8f5f), [`2a055b2`](https://github.com/Noryy17/0108_MakMur/commit/2a055b2), [`fe55380`](https://github.com/Noryy17/0108_MakMur/commit/fe55380)): Panduan User dan Panduan Admin dibuat dalam bentuk PDF. README dilengkapi gambar, diagram, dan bukti pengujian.
 - **Repo dipisah** ([`e8323d6`](https://github.com/Noryy17/0108_MakMur/commit/e8323d6), [`f640207`](https://github.com/Noryy17/0108_MakMur/commit/f640207)): Backend dipindah ke repo [0108_API_MakMur](https://github.com/Noryy17/0108_API_MakMur) sesuai permintaan pengumpulan. Riwayat commit-nya ikut dibawa.
-- **Hasil minggu ini**: Keenam fitur utama di SRS sudah selesai dan diuji.
+
+**28 Desember 2026**
+
+Bagian ini dikerjakan setelah mendapat masukan supaya favorit, kategori, dan pengajuan lebih lengkap.
+
+- **Cari dan filter favorit** ([`6547afd`](https://github.com/Noryy17/0108_MakMur/commit/6547afd), [`a3b25ce`](https://github.com/Noryy17/0108_MakMur/commit/a3b25ce), [`cd07a4f`](https://github.com/Noryy17/0108_MakMur/commit/cd07a4f), [`c4b1af1`](https://github.com/Noryy17/0108_MakMur/commit/c4b1af1)): Favorit bisa dicari lewat nama warung, alamat, menu, atau catatan, lalu disaring dengan batas harga Rp15.000, Rp25.000, atau Rp35.000.
+  - Pencarian dilakukan di server, karena kartu di layar hanya memuat tiga menu dari setiap warung.
+  - Aplikasi menunggu 300 milidetik setelah User mengetik, jadi server tidak dipanggil di setiap huruf.
+  - Hasil pencarian disimpan terpisah dari daftar lengkap supaya ikon hati di layar lain tetap benar.
+- **Catatan favorit** ([`84d9e49`](https://github.com/Noryy17/0108_MakMur/commit/84d9e49), [`4465e80`](https://github.com/Noryy17/0108_MakMur/commit/4465e80)): User bisa menulis, mengubah, dan mengosongkan catatan pribadi di setiap warung favorit, maksimal 200 karakter.
+- **Cari kategori** ([`773b644`](https://github.com/Noryy17/0108_MakMur/commit/773b644)): Admin bisa mencari kategori dari daftar yang sudah dimuat.
+- **Cari dan hapus pengajuan** ([`f950408`](https://github.com/Noryy17/0108_MakMur/commit/f950408), [`612fd8d`](https://github.com/Noryy17/0108_MakMur/commit/612fd8d), [`4a04fae`](https://github.com/Noryy17/0108_MakMur/commit/4a04fae), [`0067e16`](https://github.com/Noryy17/0108_MakMur/commit/0067e16)): Admin bisa mencari nama warung, alamat, isi pesan, atau nama pengirim.
+  - Sebelum menghapus, aplikasi menampilkan konfirmasi. Katalog tidak ikut berubah.
+- **Gambar dan panduan** ([`64fbf46`](https://github.com/Noryy17/0108_MakMur/commit/64fbf46), [`603797f`](https://github.com/Noryy17/0108_MakMur/commit/603797f), [`f18691c`](https://github.com/Noryy17/0108_MakMur/commit/f18691c), [`888bbda`](https://github.com/Noryy17/0108_MakMur/commit/888bbda)): Gambar layar dan kedua panduan disesuaikan dengan fitur baru.
+- **Hasil minggu ini**: Keenam fitur utama di SRS sudah selesai dan diuji, dan tambahan dari masukan sudah berjalan.
 
 ### Minggu 8, Pertemuan 16 (31 Desember 2026)
 
@@ -384,7 +399,7 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 
 - **Rencana presentasi**: Penjelasan: masalah yang diselesaikan, tiga peran pengguna, dan susunan aplikasi, API, dan database.
   - Demo Guest: melihat katalog, mencari, dan memakai filter tanpa login.
-  - Demo User: mendaftar, masuk, menyimpan favorit, dan mengirim usulan.
+  - Demo User: mendaftar, masuk, menyimpan favorit beserta catatannya, dan mengirim usulan.
   - Demo Admin: menambah, mengubah, dan menghapus data, lalu memeriksa pengajuan.
   - Wawancara: menjelaskan kode dan keputusan yang diambil.
 
@@ -407,19 +422,19 @@ Disusun dari riwayat commit. Klik kode di dalam kurung untuk melihat perubahanny
 |---|---|
 | Create | Menambah tempat makan, menu, kategori, favorit, dan pengajuan |
 | Read | Melihat daftar dan detail tempat makan, menu, kategori, favorit, dan pengajuan |
-| Update | Mengubah tempat makan, menu, kategori, dan status pengajuan |
-| Delete | Menghapus tempat makan, menu, kategori, dan favorit |
-| Search | Mencari nama tempat makan atau menu, lalu menyaring harga, rasa, dan penyajian |
+| Update | Mengubah tempat makan, menu, kategori, catatan favorit, dan status pengajuan |
+| Delete | Menghapus tempat makan, menu, kategori, favorit, dan pengajuan |
+| Search | Mencari tempat makan, menu, favorit, kategori, dan pengajuan. Menu bisa disaring dari harga, rasa, dan penyajian, sedangkan favorit dari harga |
 
 ## Pengujian
 
-Semua 59 kebutuhan fungsional di SRS sudah diuji dan lolos pada 27 Desember 2026.
+Semua 59 kebutuhan fungsional di SRS sudah diuji dan lolos pada 27 Desember 2026. Cari dan filter favorit, catatan favorit, pencarian kategori, serta cari dan hapus pengajuan ditambahkan pada 28 Desember 2026 setelah mendapat masukan, lalu diuji lewat tes otomatis dan emulator Android 16.
 
 | Jenis | Jumlah | Yang diperiksa |
 |---|---|---|
-| Tes otomatis API | 34 tes | Pencarian, filter, favorit, pengajuan, hak Admin, hapus data, dan unggah foto |
-| Unit test Android | 11 tes | Validasi formulir Admin dan pengajuan, serta alamat server |
-| Koleksi Postman | 56 permintaan | Akun dan sesi (17), katalog sampai Admin (39) |
+| Tes otomatis API | 37 tes | Pencarian, filter, favorit dan catatannya, pengajuan, hak Admin, hapus data, dan unggah foto |
+| Unit test Android | 15 tes | Validasi formulir Admin, pengajuan, dan catatan favorit, pencarian pengajuan, serta alamat server |
+| Koleksi Postman | 61 permintaan | Akun dan sesi (17), katalog sampai Admin (44) |
 
 ### Bukti di Android 8.0
 
