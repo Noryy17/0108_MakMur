@@ -98,7 +98,9 @@ fun PillField(
 }
 
 @Composable
-fun SearchField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SearchField(
+    value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = "Cari warung atau menu"
+) {
     val focus = LocalFocusManager.current
     OutlinedTextField(
         value = value,
@@ -106,7 +108,7 @@ fun SearchField(value: String, onChange: (String) -> Unit, modifier: Modifier = 
         singleLine = true,
         shape = CircleShape,
         textStyle = MaterialTheme.typography.bodyLarge,
-        placeholder = { Text("Cari warung atau menu", style = MaterialTheme.typography.bodyMedium) },
+        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium) },
         trailingIcon = {
             if (value.isEmpty()) {
                 Icon(painterResource(R.drawable.ic_search), null, tint = Pink, modifier = Modifier.size(22.dp))
