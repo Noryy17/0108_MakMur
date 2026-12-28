@@ -11,7 +11,8 @@ data class MenuPreview(
     @SerializedName("photo_url") val photoUrl: String?
 )
 
-// Foto rumah makan boleh kosong. Tiga data terakhir hanya dikirim untuk kartu di Home dan Favorit.
+// Foto rumah makan boleh kosong. menuCount, verifiedAt, dan preview hanya dikirim untuk kartu di Home dan Favorit.
+// note hanya dikirim di Favorit, isinya catatan pribadi User.
 data class FoodPlace(
     @SerializedName("place_id") val id: Long,
     val name: String,
@@ -19,7 +20,8 @@ data class FoodPlace(
     @SerializedName("photo_url") val photoUrl: String? = null,
     @SerializedName("menu_count") val menuCount: Int = 0,
     @SerializedName("verified_at") val verifiedAt: String? = null,
-    val preview: List<MenuPreview>? = null
+    val preview: List<MenuPreview>? = null,
+    val note: String? = null
 )
 
 data class FoodCategory(
