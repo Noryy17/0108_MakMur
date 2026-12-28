@@ -3,6 +3,7 @@ package com.makmur.app.data.submission
 import com.google.gson.annotations.SerializedName
 import com.makmur.app.data.ApiClient
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -28,6 +29,12 @@ data class Submission(
 ) {
     val isPlace get() = type == SubmissionType.PLACE
     val isReviewed get() = status == "reviewed"
+
+    // Pencarian di daftar Admin: nama warung, alamat, isi pesan, dan nama pengirim.
+    fun matches(query: String): Boolean {
+        val keyword = query.trim()
+        return listOfNotNull(placeName, placeAddress, message, senderName).any { it.contains(keyword, ignoreCase = true) }
+    }
 }
 
 data class SubmissionInput(
@@ -54,6 +61,9 @@ internal interface SubmissionApi {
 
     @PUT("admin/submissions/{id}/status")
     suspend fun setStatus(@Path("id") id: Long, @Body input: StatusInput): SubmissionMessage
+
+    @DELETE("admin/submissions/{id}")
+    suspend fun delete(@Path("id") id: Long): SubmissionMessage
 }
 
 // Tidak ada ID pengirim yang dikirim. Server mengenali pengirimnya dari token.
@@ -62,9 +72,10 @@ internal class SubmissionRepository {
 
     suspend fun send(input: SubmissionInput): String = api.send(input).message
 
-    // Tiga fungsi di bawah hanya diizinkan server untuk Admin.
+    // Empat fungsi di bawah hanya diizinkan server untuk Admin.
     suspend fun list(): List<Submission> = api.list().submissions
     suspend fun detail(id: Long): Submission = api.detail(id).submission
     suspend fun setReviewed(id: Long, reviewed: Boolean): String =
         api.setStatus(id, StatusInput(if (reviewed) "reviewed" else "pending")).message
+    suspend fun delete(id: Long): String = api.delete(id).message
 }
