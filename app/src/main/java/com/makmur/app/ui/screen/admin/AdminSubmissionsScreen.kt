@@ -11,6 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -19,8 +23,10 @@ import com.makmur.app.data.submission.Submission
 import com.makmur.app.data.submission.SubmissionRepository
 import com.makmur.app.ui.component.ListRow
 import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.SearchField
 import com.makmur.app.ui.component.SecondaryButton
 import com.makmur.app.ui.component.SectionTitle
+import com.makmur.app.ui.component.TextLink
 import com.makmur.app.ui.format.formatDateTime
 import com.makmur.app.ui.format.formatDay
 import com.makmur.app.ui.screen.catalog.CatalogState
@@ -35,11 +41,19 @@ class AdminSubmissionsViewModel : AdminViewModel<List<Submission>>() {
 @Composable
 fun AdminSubmissionsScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, vm: AdminSubmissionsViewModel = viewModel()) {
     LaunchedEffect(vm) { vm.load() }
+    var query by rememberSaveable { mutableStateOf("") }
 
     AdminPage("Pengajuan masuk", onBack) {
         adminContent(vm.data, vm::load) { all ->
-            val (reviewed, pending) = all.partition { it.isReviewed }
+            // Semua pengajuan sudah dimuat, jadi pencarian cukup menyaring daftar di layar.
+            val (reviewed, pending) = all.filter { it.matches(query) }.partition { it.isReviewed }
             if (all.isEmpty()) item { Text("Belum ada pengajuan.", color = InkSoft) }
+            else item(key = "cari") {
+                SearchField(query, { query = it }, Modifier.padding(bottom = 22.dp), "Cari warung, pesan, atau pengirim")
+            }
+            if (all.isNotEmpty() && reviewed.isEmpty() && pending.isEmpty()) item {
+                Text("Tidak ada pengajuan yang cocok.", color = InkSoft)
+            }
             submissionGroup("Belum dicek", pending, onOpen)
             submissionGroup("Sudah dicek", reviewed, onOpen)
         }
@@ -71,7 +85,19 @@ class AdminSubmissionViewModel(handle: SavedStateHandle) : AdminViewModel<Submis
     private val id = checkNotNull(handle.get<Long>("submissionId"))
     private val repository = SubmissionRepository()
 
+    var askingDelete by mutableStateOf(false)
+        private set
+    var deleted by mutableStateOf(false)
+        private set
+
     override suspend fun fetch() = repository.detail(id)
+
+    fun askDelete(asking: Boolean) { askingDelete = asking }
+
+    fun delete() {
+        askingDelete = false
+        submit(reload = false, onDone = { deleted = true }) { repository.delete(id) }
+    }
 
     fun setReviewed(reviewed: Boolean) = submit(onDone = {}) { repository.setReviewed(id, reviewed) }
 }
@@ -80,6 +106,7 @@ class AdminSubmissionViewModel(handle: SavedStateHandle) : AdminViewModel<Submis
 @Composable
 fun AdminSubmissionScreen(onBack: () -> Unit, onPlaces: () -> Unit, vm: AdminSubmissionViewModel = viewModel()) {
     LaunchedEffect(vm) { vm.load() }
+    LaunchedEffect(vm.deleted) { if (vm.deleted) onBack() }
     val ready = (vm.data as? CatalogState.Ready)?.data
     val title = when (ready?.isPlace) {
         true -> "Usulan warung"
@@ -117,8 +144,17 @@ fun AdminSubmissionScreen(onBack: () -> Unit, onPlaces: () -> Unit, vm: AdminSub
                 )
                 SecondaryButton("Buka daftar tempat makan", onPlaces)
             }
+            item {
+                TextLink(
+                    "Hapus pengajuan", { vm.askDelete(true) }, Modifier.padding(top = 26.dp), enabled = !vm.busy, color = InkSoft
+                )
+            }
         }
     }
+    if (vm.askingDelete) DeleteDialog(
+        "pengajuan ini", "Pengajuan hilang dari daftar dan tidak bisa dikembalikan. Katalog tidak berubah.",
+        onDismiss = { vm.askDelete(false) }, onConfirm = vm::delete
+    )
 }
 
 @Composable
