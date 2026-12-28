@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import com.makmur.app.data.admin.AdminRepository
 import com.makmur.app.ui.component.ChoiceChip
 import com.makmur.app.ui.component.PillField
 import com.makmur.app.ui.component.PrimaryButton
+import com.makmur.app.ui.component.SearchField
 import com.makmur.app.ui.component.SectionTitle
 import com.makmur.app.ui.theme.InkSoft
 
@@ -69,13 +71,21 @@ class AdminCategoriesViewModel : AdminViewModel<List<AdminCategory>>() {
 fun AdminCategoriesScreen(onBack: () -> Unit, vm: AdminCategoriesViewModel = viewModel()) {
     LaunchedEffect(vm) { vm.load() }
     val form = vm.form
+    var query by rememberSaveable { mutableStateOf("") }
 
     AdminPage("Kategori", onBack, notice = vm.notice, error = if (form == null) vm.error else null) {
         item { PrimaryButton("Tambah kategori", { vm.openForm() }, enabled = !vm.busy) }
-        adminContent(vm.data, vm::load) { categories ->
+        adminContent(vm.data, vm::load) { all ->
+            // Semua kategori sudah dimuat, jadi pencarian cukup menyaring daftar di layar.
+            val categories = all.filter { it.name.contains(query.trim(), ignoreCase = true) }
+            item(key = "cari") { SearchField(query, { query = it }, Modifier.padding(top = 14.dp), "Cari kategori") }
+            if (categories.isEmpty()) item {
+                Text("Tidak ada kategori yang cocok.", color = InkSoft, modifier = Modifier.padding(top = 24.dp))
+            }
             categoryTypes.forEach { (type, label) ->
-                item(key = type) { SectionTitle(label, Modifier.padding(top = 26.dp, bottom = 2.dp)) }
-                items(categories.filter { it.type == type }, key = { it.id }) { category ->
+                val group = categories.filter { it.type == type }
+                if (group.isNotEmpty()) item(key = type) { SectionTitle(label, Modifier.padding(top = 26.dp, bottom = 2.dp)) }
+                items(group, key = { it.id }) { category ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 11.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text(category.name, style = MaterialTheme.typography.titleMedium)
