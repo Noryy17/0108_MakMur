@@ -70,7 +70,10 @@ abstract class AdminViewModel<T> : ViewModel() {
     }
 
     // Kalau isian salah, permintaan tidak dikirim dan kolom yang salah ditandai.
-    protected fun submit(errors: Map<String, String> = emptyMap(), onDone: () -> Unit, action: suspend () -> String) {
+    // reload bernilai false kalau datanya sudah dihapus, jadi tidak ada yang perlu dimuat lagi.
+    protected fun submit(
+        errors: Map<String, String> = emptyMap(), reload: Boolean = true, onDone: () -> Unit, action: suspend () -> String
+    ) {
         if (busy) return
         clearMessages()
         if (errors.isNotEmpty()) {
@@ -83,7 +86,7 @@ abstract class AdminViewModel<T> : ViewModel() {
             try {
                 notice = action()
                 onDone()
-                load()
+                if (reload) load()
             } catch (problem: CancellationException) {
                 throw problem
             } catch (problem: Exception) {
