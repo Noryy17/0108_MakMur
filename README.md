@@ -391,6 +391,12 @@ Bagian ini dikerjakan setelah mendapat masukan supaya favorit, kategori, dan pen
 - **Cari dan hapus pengajuan** ([`f950408`](https://github.com/Noryy17/0108_MakMur/commit/f950408), [`612fd8d`](https://github.com/Noryy17/0108_MakMur/commit/612fd8d), [`4a04fae`](https://github.com/Noryy17/0108_MakMur/commit/4a04fae), [`0067e16`](https://github.com/Noryy17/0108_MakMur/commit/0067e16)): Admin bisa mencari nama warung, alamat, isi pesan, atau nama pengirim.
   - Sebelum menghapus, aplikasi menampilkan konfirmasi. Katalog tidak ikut berubah.
 - **Gambar dan panduan** ([`64fbf46`](https://github.com/Noryy17/0108_MakMur/commit/64fbf46), [`603797f`](https://github.com/Noryy17/0108_MakMur/commit/603797f), [`f18691c`](https://github.com/Noryy17/0108_MakMur/commit/f18691c), [`888bbda`](https://github.com/Noryy17/0108_MakMur/commit/888bbda)): Gambar layar dan kedua panduan disesuaikan dengan fitur baru.
+
+**29 Desember 2026**
+
+- **Status ketersediaan menu dihapus** ([`ba5eaf1`](https://github.com/Noryy17/0108_MakMur/commit/ba5eaf1), [`e02d32f`](https://github.com/Noryy17/0108_MakMur/commit/e02d32f)): Status ini sisa rancangan lama. Di SRS terakhir sudah tidak ada, dan nilainya tidak pernah diisi.
+- **Hasil uji per kebutuhan** ([`4b93026`](https://github.com/Noryy17/0108_MakMur/commit/4b93026)): Langkah uji, hasil yang diharapkan, dan hasil untuk 59 kebutuhan SRS ditulis dalam satu tabel.
+- **Pengaturan jaringan** ([`7dfaaf6`](https://github.com/Noryy17/0108_MakMur/commit/7dfaaf6)): Dua error dari Android Lint di versi debug diperbaiki.
 - **Hasil minggu ini**: Keenam fitur utama di SRS sudah selesai dan diuji, dan tambahan dari masukan sudah berjalan.
 
 ### Minggu 8, Pertemuan 16 (31 Desember 2026)
@@ -428,7 +434,7 @@ Bagian ini dikerjakan setelah mendapat masukan supaya favorit, kategori, dan pen
 
 ## Pengujian
 
-Semua 59 kebutuhan fungsional di SRS sudah diuji dan lolos pada 27 Desember 2026. Cari dan filter favorit, catatan favorit, pencarian kategori, serta cari dan hapus pengajuan ditambahkan pada 28 Desember 2026 setelah mendapat masukan, lalu diuji lewat tes otomatis dan emulator Android 16.
+Semua 59 kebutuhan fungsional di SRS sudah diuji dan lolos pada 27 Desember 2026. Langkah dan hasilnya ada di [hasil uji per kebutuhan](docs/pengujian-srs.md). Cari dan filter favorit, catatan favorit, pencarian kategori, serta cari dan hapus pengajuan ditambahkan pada 28 Desember 2026 setelah mendapat masukan, lalu diuji lewat tes otomatis dan emulator Android 16.
 
 | Jenis | Jumlah | Yang diperiksa |
 |---|---|---|
@@ -542,7 +548,7 @@ Daftar endpoint, struktur `.env`, dan solusi kendala ada di [README API](https:/
 ## Batasan saat ini
 
 - Server berjalan di laptop dan hanya bisa dihubungi dari emulator atau HP yang tersambung ke laptop itu. Belum ada server online.
-- Pengujian dilakukan di emulator Android 16 dan Android 8.0, belum di HP fisik.
+- Pengujian dilakukan di emulator Android 16 dan Android 8.0, belum di HP fisik dan belum oleh lima pengguna baru seperti rencana di SRS.
 - Belum ada fitur lupa kata sandi.
 
 ## Kredit
