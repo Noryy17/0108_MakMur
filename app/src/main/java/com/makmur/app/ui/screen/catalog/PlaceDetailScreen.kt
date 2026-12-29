@@ -164,7 +164,6 @@ private fun DetailMenu(menu: FoodMenu, withPhoto: Boolean, showDate: Boolean) {
         Column(Modifier.weight(1f)) {
             Text(menu.name, style = MaterialTheme.typography.titleMedium)
             if (menu.categories.isNotEmpty()) SmallText(menu.categories.joinToString(", ") { it.name })
-            if (menu.available == false) SmallText("Tidak tersedia")
             if (showDate) CheckedText(menu.verifiedAt)
             if (withPhoto) PriceText(menu.price, Modifier.padding(top = 4.dp))
         }
