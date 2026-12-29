@@ -35,7 +35,6 @@ data class FoodMenu(
     val name: String,
     val price: Long,
     @SerializedName("photo_url") val photoUrl: String?,
-    val available: Boolean?,
     @SerializedName("verified_at") val verifiedAt: String,
     val categories: List<FoodCategory>
 )
